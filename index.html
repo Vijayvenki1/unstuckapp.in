@@ -380,9 +380,9 @@
 
             <div>
               <label for="input-upi-ref" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                UPI Reference / Last 4 digits <span class="text-gold">*</span>
+                Transaction Reference <span class="text-gold">*</span>
               </label>
-              <input id="input-upi-ref" type="text" placeholder="Enter UPI UTR / Last 4 digits after paying" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+              <input id="input-upi-ref" type="text" placeholder="Enter UPI Transaction Reference / UTR" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
           </div>
 
@@ -407,15 +407,15 @@
                   <polyline points="7 7 17 7 17 17"></polyline>
                 </svg>
               </a>
-              <input id="input-usd-ref" type="text" placeholder="PayPal Transaction ID / Email used" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+              <input id="input-usd-ref" type="text" placeholder="PayPal Transaction Reference / Email used" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
 
             <div id="usd-whatsapp-card" class="rounded-xl bg-surface p-4 hairline space-y-3">
               <p class="text-[13px] font-semibold text-primaryText">NRI &amp; International Payment</p>
               <p class="text-[13px] text-secondaryText leading-relaxed">
-                Enter your reference or note below to request the USD checkout link and unlock slot selection.
+                Enter your transaction reference or note below to request the USD checkout link and pick a slot.
               </p>
-              <input id="input-usd-ref" type="text" placeholder="Email / Note for USD link (Optional)" class="min-h-[44px] w-full rounded-xl bg-obsidian px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+              <input id="input-usd-ref" type="text" placeholder="Transaction Reference / Email for USD link (Optional)" class="min-h-[44px] w-full rounded-xl bg-obsidian px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
           </div>
 
@@ -429,10 +429,10 @@
           <button
             type="button"
             id="unlock-cal-btn"
-            onclick="unlockCalendar()"
+            onclick="paymentDoneAndPickSlot()"
             class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-bold tracking-[-0.01em] transition-colors cursor-pointer"
           >
-            Payment Done &middot; Unlock Calendar
+            Payment done and pick a slot
           </button>
         </div>
 
@@ -448,13 +448,13 @@
           <div id="cal-locked-card" class="rounded-xl bg-obsidian p-5 hairline text-center space-y-2">
             <p class="text-[14px] font-semibold text-primaryText">Calendar is locked until payment details are entered</p>
             <p class="text-[12.5px] text-secondaryText max-w-[460px] mx-auto">
-              Complete Step 2 above and click <span class="text-gold font-medium">Payment Done &middot; Unlock Calendar</span> to pick your slot.
+              Complete Step 2 above and click <span class="text-gold font-medium">Payment done and pick a slot</span> to send your WhatsApp details and open the calendar.
             </p>
           </div>
 
           <div id="cal-unlocked-wrap" class="hidden space-y-3">
             <p class="text-[12px] text-secondaryText">
-              Real-time calendar availability &mdash; after booking your slot below, send your WhatsApp confirmation.
+              Your details were prepared for WhatsApp &mdash; pick your slot below and tap Confirm Slot on WhatsApp once booked.
             </p>
 
             <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px] relative">
@@ -667,7 +667,7 @@
       indepth: { name: "In Depth Advisory Session", duration: "90 mins", inr: 2199, usd: 50 },
     };
 
-    const state = { currency: "INR", plan: "personal", calendarUnlocked: false, bookedSlot: "", lastBookingMessage: "" };
+    const state = { currency: "INR", plan: "personal", calendarUnlocked: false, bookedSlot: "", refId: "", lastBookingMessage: "" };
     let toastTimer = null;
 
     function showToast(msg) {
@@ -715,6 +715,39 @@
     function formatSecondaryPrice(planKey) {
       const p = PLANS[planKey];
       return state.currency === "INR" ? `$${p.usd} USD` : `₹${p.inr.toLocaleString("en-IN")}`;
+    }
+
+    function getPaymentRefValue() {
+      if (state.currency === "INR") {
+        return document.getElementById("input-upi-ref").value.trim() || "Sharing payment screenshot now";
+      }
+      const usdRefEl = document.getElementById("input-usd-ref");
+      return (usdRefEl && usdRefEl.value.trim()) || "Requesting USD payment link";
+    }
+
+    function buildWhatsAppMessage(slotLabel) {
+      const name = document.getElementById("input-name").value.trim();
+      const whatsapp = document.getElementById("input-whatsapp").value.trim();
+      const note = document.getElementById("input-note").value.trim();
+      const plan = PLANS[state.plan];
+      const priceText = formatPrimaryPrice(state.plan);
+      const paymentRef = getPaymentRefValue();
+
+      if (!state.refId) {
+        state.refId = "UNS-" + Math.floor(1000 + Math.random() * 9000);
+      }
+
+      return [
+        `Hi UNSTUCK, I've completed payment details and am picking my slot:`,
+        ``,
+        `Ref ID: ${state.refId}`,
+        `Package: ${plan.name} (${plan.duration}) — ${priceText}`,
+        `Slot: ${slotLabel}`,
+        `Name: ${name}`,
+        `WhatsApp: ${whatsapp}`,
+        note ? `Context: ${note}` : null,
+        `Transaction Reference: ${paymentRef}`,
+      ].filter((line) => line !== null).join("\n");
     }
 
     function mountCalEmbed() {
@@ -770,7 +803,7 @@
       });
     }
 
-    function unlockCalendar() {
+    function paymentDoneAndPickSlot() {
       const name = document.getElementById("input-name").value.trim();
       const whatsapp = document.getElementById("input-whatsapp").value.trim();
       const upiRef = document.getElementById("input-upi-ref").value.trim();
@@ -790,24 +823,32 @@
         return;
       }
       if (state.currency === "INR" && !upiRef) {
-        errorEl.textContent = "Please enter your UPI reference / last 4 digits after paying.";
+        errorEl.textContent = "Please enter your Transaction Reference after paying.";
         errorEl.classList.remove("hidden");
         document.getElementById("input-upi-ref").focus();
         return;
       }
       if (!checked) {
-        errorEl.textContent = "Please tick the payment confirmation box to unlock the calendar.";
+        errorEl.textContent = "Please tick the payment confirmation box to continue.";
         errorEl.classList.remove("hidden");
         return;
       }
 
       errorEl.classList.add("hidden");
+      const waLines = buildWhatsAppMessage("Picking slot on Cal.com");
+      state.lastBookingMessage = waLines;
+      const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(waLines)}`;
+
+      // Action 1: Open WhatsApp with pre-filled details
+      try { window.open(waUrl, "_blank", "noopener,noreferrer"); } catch (e) {}
+
+      // Action 2: Unlock & open calendar section
       state.calendarUnlocked = true;
       document.getElementById("cal-locked-card").classList.add("hidden");
       document.getElementById("cal-unlocked-wrap").classList.remove("hidden");
       mountCalEmbed();
       document.getElementById("cal-step-section").scrollIntoView({ behavior: "smooth" });
-      showToast("Calendar unlocked ✓");
+      showToast("WhatsApp details ready & calendar opened ✓");
     }
 
     function renderQrCanvas() {
@@ -989,7 +1030,6 @@
       const name = document.getElementById("input-name").value.trim();
       const whatsapp = document.getElementById("input-whatsapp").value.trim();
       const slot = (document.getElementById("input-cal-slot").value || "").trim() || state.bookedSlot || "Cal.com slot";
-      const note = document.getElementById("input-note").value.trim();
       const errorEl = document.getElementById("form-error");
 
       if (!name || !whatsapp) {
@@ -1001,32 +1041,13 @@
       errorEl.classList.add("hidden");
       const plan = PLANS[state.plan];
       const priceText = formatPrimaryPrice(state.plan);
-      const refId = "UNS-" + Math.floor(1000 + Math.random() * 9000);
-
-      let paymentRef = "";
-      if (state.currency === "INR") {
-        paymentRef = document.getElementById("input-upi-ref").value.trim() || "Sharing payment screenshot now";
-      } else {
-        const usdRefEl = document.getElementById("input-usd-ref");
-        paymentRef = (usdRefEl && usdRefEl.value.trim()) || "Requesting USD payment link";
-      }
-
-      const waLines = [
-        `Hi UNSTUCK, I'd like to confirm my session booking:`,
-        ``,
-        `Ref ID: ${refId}`,
-        `Package: ${plan.name} (${plan.duration}) — ${priceText}`,
-        `Cal.com Slot: ${slot}`,
-        `Name: ${name}`,
-        `WhatsApp: ${whatsapp}`,
-        note ? `Context: ${note}` : null,
-        `Payment: ${paymentRef}`,
-      ].filter((line) => line !== null).join("\n");
+      const paymentRef = getPaymentRefValue();
+      const waLines = buildWhatsAppMessage(slot);
 
       state.lastBookingMessage = waLines;
       const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(waLines)}`;
 
-      document.getElementById("conf-ref").textContent = refId;
+      document.getElementById("conf-ref").textContent = state.refId;
       document.getElementById("conf-session").textContent = `${plan.name} (${plan.duration})`;
       document.getElementById("conf-datetime").textContent = slot;
       document.getElementById("conf-client").textContent = `${name} (${whatsapp})`;
@@ -1051,6 +1072,7 @@
       if (usdRef) usdRef.value = "";
       document.getElementById("payment-confirm-check").checked = false;
       state.bookedSlot = "";
+      state.refId = "";
       state.calendarUnlocked = false;
       document.getElementById("cal-unlocked-wrap").classList.add("hidden");
       document.getElementById("cal-locked-card").classList.remove("hidden");
