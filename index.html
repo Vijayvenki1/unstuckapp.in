@@ -40,6 +40,37 @@
   <!-- Scannable UPI QR Code Generator Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 
+  <!-- Cal.com Embed Script -->
+  <script type="text/javascript">
+    (function (C, A, L) {
+      let p = function (a, ar) { a.q.push(ar); };
+      let d = C.document;
+      C.Cal = C.Cal || function () {
+        let cal = C.Cal;
+        let ar = arguments;
+        if (!cal.loaded) {
+          cal.ns = {};
+          cal.q = cal.q || [];
+          d.head.appendChild(d.createElement("script")).src = A;
+          cal.loaded = true;
+        }
+        if (ar[0] === L) {
+          const api = function () { p(api, arguments); };
+          const namespace = ar[1];
+          api.q = api.q || [];
+          if (typeof namespace === "string") {
+            cal.ns[namespace] = cal.ns[namespace] || api;
+            p(cal.ns[namespace], ar);
+            p(cal, ["initNamespace", namespace]);
+          } else p(cal, ar);
+          return;
+        }
+        p(cal, ar);
+      };
+    })(window, "https://app.cal.com/embed/embed.js", "init");
+    Cal("init", "unstuck", { origin: "https://app.cal.com" });
+  </script>
+
   <style>
     * { box-sizing: border-box; }
     html {
@@ -267,31 +298,35 @@
           </div>
         </div>
 
-        <!-- STEP 2: SELECT PREFERRED DATE & TIME (IST) -->
+        <!-- STEP 2: EMBEDDED CAL.COM SLOT PICKER -->
         <div class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText">
-              02 &middot; Select Preferred Date &amp; Time (IST)
+              02 &middot; Select Live Date &amp; Time (Cal.com)
             </p>
-            <span id="selected-date-label" class="text-[12px] font-medium text-gold"></span>
+            <span id="cal-selected-plan-label" class="text-[12px] font-medium text-gold">Personal Advisory Session &middot; 60 mins</span>
           </div>
 
           <p class="text-[12px] text-secondaryText mb-4">
-            Preferred IST slot &mdash; confirmed on WhatsApp right after payment.
+            Real-time calendar availability with automatic timezone conversion &mdash; then complete payment &amp; WhatsApp confirmation below.
           </p>
 
-          <div id="date-strip" class="no-scrollbar flex gap-2 overflow-x-auto pb-1 mb-5" role="radiogroup" aria-label="Select preferred date"></div>
-
-          <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-obsidian p-1 hairline mb-4" role="tablist">
-            <button type="button" id="period-morning" onclick="selectPeriod('morning')" role="tab" aria-selected="false" class="min-h-[40px] rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText">Morning</button>
-            <button type="button" id="period-afternoon" onclick="selectPeriod('afternoon')" role="tab" aria-selected="false" class="min-h-[40px] rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText">Afternoon</button>
-            <button type="button" id="period-evening" onclick="selectPeriod('evening')" role="tab" aria-selected="true" class="min-h-[40px] rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer bg-surfaceElevated text-gold hairline">Evening</button>
+          <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px]">
+            <div id="cal-inline-embed" class="w-full min-h-[520px]"></div>
           </div>
 
-          <div id="slot-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
-          <p id="period-empty-note" class="hidden mt-3 text-[12px] text-metaText text-center">
-            No remaining slots in this period today. Try a later period or select tomorrow.
-          </p>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-metaText">
+            <span id="cal-booking-status">Pick a slot on Cal.com or enter your preferred slot below.</span>
+            <a
+              id="cal-direct-link"
+              href="https://cal.com/your-cal-username/personal-60"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-gold hover:text-goldHover underline underline-offset-2"
+            >
+              Open Cal.com in new tab
+            </a>
+          </div>
         </div>
 
         <!-- STEP 3: DETAILS & PAYMENT -->
@@ -322,11 +357,20 @@
               </div>
             </div>
 
-            <div>
-              <label for="input-note" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                What would you like clarity on? <span class="text-metaText font-normal">(Optional)</span>
-              </label>
-              <textarea id="input-note" rows="2" placeholder="A brief line or two helps us start with context..." class="w-full rounded-xl bg-obsidian px-3.5 py-2.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors resize-none"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="input-cal-slot" class="block text-[12px] font-medium text-secondaryText mb-1.5">
+                  Booked Cal.com Slot (Auto-filled on booking)
+                </label>
+                <input id="input-cal-slot" type="text" placeholder="Auto-filled from Cal.com or enter slot" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+              </div>
+
+              <div>
+                <label for="input-note" class="block text-[12px] font-medium text-secondaryText mb-1.5">
+                  What would you like clarity on? <span class="text-metaText font-normal">(Optional)</span>
+                </label>
+                <input id="input-note" type="text" placeholder="A brief line or two helps us start with context..." class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+              </div>
             </div>
           </div>
 
@@ -407,7 +451,7 @@
             <div id="usd-whatsapp-card" class="rounded-xl bg-surface p-4 hairline">
               <p class="text-[13px] font-semibold text-primaryText mb-1">NRI &amp; International Payment</p>
               <p class="text-[13px] text-secondaryText leading-relaxed">
-                Reserve your preferred IST slot below. Tap <span class="text-primaryText font-medium">Hold Slot &amp; Get USD Link on WhatsApp</span> and we will send your direct PayPal / USD checkout link right away.
+                Reserve your preferred slot below. Tap <span class="text-primaryText font-medium">Hold Slot &amp; Get USD Link on WhatsApp</span> and we will send your direct PayPal / USD checkout link right away.
               </p>
             </div>
           </div>
@@ -451,7 +495,7 @@
             <span id="conf-session" class="font-medium text-primaryText text-right"></span>
           </div>
           <div class="flex justify-between gap-4">
-            <span class="text-metaText">Preferred IST Slot</span>
+            <span class="text-metaText">Booked Slot</span>
             <span id="conf-datetime" class="font-medium text-primaryText text-right"></span>
           </div>
           <div class="flex justify-between gap-4">
@@ -487,8 +531,8 @@
             Copy Booking Message
           </button>
 
-          <button type="button" onclick="resetBooking()" class="min-h-[42px] w-full rounded-xl text-[13px] font-medium text-secondaryText hover:text-primaryText transition-colors cursor-pointer">
-            Book Another Session
+          <button type="button" onclick="closeConfirmationView()" class="min-h-[42px] w-full rounded-xl text-[13px] font-medium text-secondaryText hover:text-primaryText transition-colors cursor-pointer">
+            Done &amp; Close
           </button>
         </div>
       </div>
@@ -573,81 +617,20 @@
       instagramHandle: "@tomato_potato_couple"
     };
 
+    // Replace with your real Cal.com event slugs (username/event-slug)
+    const CAL_LINKS = {
+      clarity: "your-cal-username/clarity-30",
+      personal: "your-cal-username/personal-60",
+      indepth: "your-cal-username/indepth-90",
+    };
+
     const PLANS = {
       clarity: { name: "Clarity Session", duration: "30 mins", inr: 799, usd: 20 },
       personal: { name: "Personal Advisory Session", duration: "60 mins", inr: 1490, usd: 35 },
       indepth: { name: "In Depth Advisory Session", duration: "90 mins", inr: 2199, usd: 50 },
     };
 
-    const SLOTS_BY_PERIOD = {
-      morning: [
-        { label: "9:00 AM", mins: 9 * 60 },
-        { label: "9:30 AM", mins: 9 * 60 + 30 },
-        { label: "10:00 AM", mins: 10 * 60 },
-        { label: "10:30 AM", mins: 10 * 60 + 30 },
-        { label: "11:00 AM", mins: 11 * 60 },
-        { label: "11:30 AM", mins: 11 * 60 + 30 },
-      ],
-      afternoon: [
-        { label: "12:00 PM", mins: 12 * 60 },
-        { label: "12:30 PM", mins: 12 * 60 + 30 },
-        { label: "1:00 PM", mins: 13 * 60 },
-        { label: "1:30 PM", mins: 13 * 60 + 30 },
-        { label: "2:00 PM", mins: 14 * 60 },
-        { label: "2:30 PM", mins: 14 * 60 + 30 },
-        { label: "3:00 PM", mins: 15 * 60 },
-        { label: "3:30 PM", mins: 15 * 60 + 30 },
-        { label: "4:00 PM", mins: 16 * 60 },
-        { label: "4:30 PM", mins: 16 * 60 + 30 },
-      ],
-      evening: [
-        { label: "5:00 PM", mins: 17 * 60 },
-        { label: "5:30 PM", mins: 17 * 60 + 30 },
-        { label: "6:00 PM", mins: 18 * 60 },
-        { label: "6:30 PM", mins: 18 * 60 + 30 },
-        { label: "7:00 PM", mins: 19 * 60 },
-        { label: "7:30 PM", mins: 19 * 60 + 30 },
-        { label: "8:00 PM", mins: 20 * 60 },
-        { label: "8:30 PM", mins: 20 * 60 + 30 },
-      ],
-    };
-
-    function getNowISTParts() {
-      const now = new Date();
-      try {
-        const fmt = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Kolkata",
-          year: "numeric", month: "numeric", day: "numeric",
-          hour: "numeric", minute: "numeric", hour12: false,
-        });
-        const parts = {};
-        fmt.formatToParts(now).forEach((p) => { if (p.type !== "literal") parts[p.type] = parseInt(p.value, 10); });
-        const hour = parts.hour === 24 ? 0 : parts.hour;
-        return { year: parts.year, month: parts.month - 1, day: parts.day, minsNow: hour * 60 + parts.minute };
-      } catch (e) {
-        const istMs = now.getTime() + (now.getTimezoneOffset() * 60000) + (5.5 * 3600000);
-        const d = new Date(istMs);
-        return { year: d.getFullYear(), month: d.getMonth(), day: d.getDate(), minsNow: d.getHours() * 60 + d.getMinutes() };
-      }
-    }
-
-    const DAYS = [];
-    (function buildNext14ISTDays() {
-      const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const ist = getNowISTParts();
-      const baseUtc = Date.UTC(ist.year, ist.month, ist.day, 12, 0, 0);
-      for (let i = 0; i < 14; i++) {
-        const d = new Date(baseUtc + i * 86400000);
-        const weekday = weekdays[d.getUTCDay()];
-        const dayNum = d.getUTCDate();
-        const month = months[d.getUTCMonth()];
-        const tag = i === 0 ? "Today" : i === 1 ? "Tomorrow" : "";
-        DAYS.push({ index: i, weekday, dayNum, month, tag, fullLabel: `${weekday}, ${dayNum} ${month}` });
-      }
-    })();
-
-    const state = { currency: "INR", plan: "personal", dayIndex: 0, period: "evening", slot: null, lastBookingMessage: "" };
+    const state = { currency: "INR", plan: "personal", bookedSlot: "", lastBookingMessage: "" };
     let toastTimer = null;
 
     function showToast(msg) {
@@ -682,37 +665,6 @@
       }
     }
 
-    function isSlotDisabled(dayIndex, slotMins) {
-      if (dayIndex > 0) return false;
-      return slotMins < getNowISTParts().minsNow + 60;
-    }
-
-    function getAvailableSlotsFor(dayIndex, period) {
-      return SLOTS_BY_PERIOD[period].filter((s) => !isSlotDisabled(dayIndex, s.mins));
-    }
-
-    function autoSelectValidPeriodAndSlot(allowDayAdvance = false) {
-      const currentSlots = SLOTS_BY_PERIOD[state.period];
-      const match = currentSlots.find((s) => s.label === state.slot);
-      if (match && !isSlotDisabled(state.dayIndex, match.mins)) return;
-
-      const availInCurrent = getAvailableSlotsFor(state.dayIndex, state.period);
-      if (availInCurrent.length > 0) { state.slot = availInCurrent[0].label; return; }
-
-      for (const p of ["morning", "afternoon", "evening"]) {
-        const avail = getAvailableSlotsFor(state.dayIndex, p);
-        if (avail.length > 0) { state.period = p; state.slot = avail[0].label; return; }
-      }
-
-      if (allowDayAdvance && state.dayIndex === 0) {
-        state.dayIndex = 1;
-        state.period = "evening";
-        state.slot = SLOTS_BY_PERIOD.evening[4].label;
-        return;
-      }
-      state.slot = null;
-    }
-
     function buildUpiUri(planKey) {
       const plan = PLANS[planKey];
       return `upi://pay?pa=${CONFIG.upiId}&pn=${encodeURIComponent(CONFIG.payeeName)}&am=${plan.inr}&cu=INR&tn=${encodeURIComponent("UNSTUCK " + plan.name)}`;
@@ -726,6 +678,52 @@
     function formatSecondaryPrice(planKey) {
       const p = PLANS[planKey];
       return state.currency === "INR" ? `$${p.usd} USD` : `₹${p.inr.toLocaleString("en-IN")}`;
+    }
+
+    function mountCalEmbed() {
+      const container = document.getElementById("cal-inline-embed");
+      if (!container || typeof window.Cal !== "function") return;
+
+      container.innerHTML = "";
+      const calLink = CAL_LINKS[state.plan];
+
+      Cal.ns.unstuck("inline", {
+        elementOrSelector: "#cal-inline-embed",
+        calLink,
+        layout: "month_view",
+        config: {
+          theme: "dark",
+          layout: "month_view",
+        },
+      });
+
+      Cal.ns.unstuck("ui", {
+        theme: "dark",
+        styles: { branding: { brandColor: "#DFBD7E" } },
+        hideEventTypeDetails: false,
+        layout: "month_view",
+      });
+
+      Cal.ns.unstuck("on", {
+        action: "bookingSuccessful",
+        callback: (e) => {
+          const detail = (e && e.detail) || {};
+          const startTime = detail.data && detail.data.startTime ? new Date(detail.data.startTime) : null;
+          const formatted = startTime && !isNaN(startTime.getTime())
+            ? startTime.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " IST"
+            : "Booked on Cal.com";
+
+          state.bookedSlot = formatted;
+          const slotInput = document.getElementById("input-cal-slot");
+          if (slotInput) slotInput.value = formatted;
+
+          const statusEl = document.getElementById("cal-booking-status");
+          if (statusEl) statusEl.textContent = `Slot locked on Cal.com: ${formatted}`;
+
+          showToast("Cal.com slot selected ✓");
+          renderSummaryAndPayment();
+        },
+      });
     }
 
     function renderQrCanvas() {
@@ -837,57 +835,18 @@
           priceEl.classList.remove("text-gold"); priceEl.classList.add("text-primaryText");
         }
       });
-    }
 
-    function renderDates() {
-      document.getElementById("date-strip").innerHTML = DAYS.map((d) => {
-        const active = d.index === state.dayIndex;
-        const style = active ? "bg-gold/[0.12] border border-gold/60 text-gold" : "bg-obsidian border border-white/[0.08] text-secondaryText hover:border-white/20 hover:text-primaryText";
-        return `
-          <button type="button" onclick="selectDay(${d.index})" role="radio" aria-checked="${active}" class="min-w-[70px] min-h-[74px] shrink-0 rounded-xl px-2.5 py-2 flex flex-col items-center justify-center transition-all cursor-pointer ${style}">
-            <span class="text-[10.5px] font-semibold ${active ? "text-gold" : "text-metaText"}">${d.tag || d.weekday}</span>
-            <span class="text-[18px] font-bold leading-tight my-0.5 ${active ? "text-gold" : "text-primaryText"}">${d.dayNum}</span>
-            <span class="text-[10px] font-medium uppercase tracking-wider ${active ? "text-gold/80" : "text-metaText"}">${d.month}</span>
-          </button>`;
-      }).join("");
-      const currentDay = DAYS[state.dayIndex];
-      document.getElementById("selected-date-label").textContent = currentDay.tag ? `${currentDay.tag} · ${currentDay.fullLabel}` : currentDay.fullLabel;
-    }
-
-    function renderPeriods() {
-      ["morning", "afternoon", "evening"].forEach((p) => {
-        const btn = document.getElementById(`period-${p}`);
-        const active = p === state.period;
-        btn.setAttribute("aria-selected", active ? "true" : "false");
-        btn.className = active
-          ? "min-h-[40px] rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer bg-surfaceElevated text-gold hairline"
-          : "min-h-[40px] rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText";
-      });
-    }
-
-    function renderSlots() {
-      const grid = document.getElementById("slot-grid");
-      const emptyNote = document.getElementById("period-empty-note");
-      let availCount = 0;
-      grid.innerHTML = SLOTS_BY_PERIOD[state.period].map((s) => {
-        const disabled = isSlotDisabled(state.dayIndex, s.mins);
-        if (!disabled) availCount++;
-        const selected = !disabled && state.slot === s.label;
-        if (disabled) return `<button type="button" disabled class="min-h-[44px] rounded-xl bg-obsidian/50 border border-white/[0.04] px-2 text-[12px] font-medium text-metaText/40 cursor-not-allowed line-through">${s.label}</button>`;
-        const cls = selected
-          ? "min-h-[44px] rounded-xl bg-gold text-ink border border-gold px-2 text-[13px] font-bold transition-all cursor-pointer"
-          : "min-h-[44px] rounded-xl bg-obsidian border border-white/[0.08] text-primaryText hover:border-gold/45 px-2 text-[13px] font-medium transition-all cursor-pointer";
-        return `<button type="button" onclick="selectSlot('${s.label}')" class="${cls}">${s.label}</button>`;
-      }).join("");
-      emptyNote.classList.toggle("hidden", availCount > 0);
+      const plan = PLANS[state.plan];
+      document.getElementById("cal-selected-plan-label").textContent = `${plan.name} · ${plan.duration}`;
+      document.getElementById("cal-direct-link").setAttribute("href", `https://cal.com/${CAL_LINKS[state.plan]}`);
     }
 
     function renderSummaryAndPayment() {
       const plan = PLANS[state.plan];
-      const day = DAYS[state.dayIndex];
       const primaryPrice = formatPrimaryPrice(state.plan);
-      const slotText = state.slot ? `${state.slot} IST` : "Select a time";
-      document.getElementById("live-summary-text").textContent = `${plan.name} · ${plan.duration} · ${day.fullLabel} · ${slotText}`;
+      const slotInputVal = (document.getElementById("input-cal-slot").value || "").trim();
+      const slotText = slotInputVal || state.bookedSlot || "Cal.com slot";
+      document.getElementById("live-summary-text").textContent = `${plan.name} · ${plan.duration} · ${slotText}`;
       document.getElementById("live-summary-price").textContent = primaryPrice;
 
       const inrText = `₹${plan.inr.toLocaleString("en-IN")}`;
@@ -918,17 +877,14 @@
       if (state.currency === "INR") renderQrCanvas();
     }
 
-    function renderAll() { renderCurrency(); renderPlans(); renderDates(); renderPeriods(); renderSlots(); renderSummaryAndPayment(); }
+    function renderAll() { renderCurrency(); renderPlans(); renderSummaryAndPayment(); }
     function setCurrency(curr) { state.currency = curr; renderAll(); }
-    function selectPlan(planKey) { state.plan = planKey; renderPlans(); renderSummaryAndPayment(); }
-    function selectDay(dayIndex) { state.dayIndex = dayIndex; autoSelectValidPeriodAndSlot(false); renderDates(); renderPeriods(); renderSlots(); renderSummaryAndPayment(); }
-    function selectPeriod(period) {
-      state.period = period;
-      const avail = getAvailableSlotsFor(state.dayIndex, period);
-      state.slot = avail.length > 0 ? avail[0].label : null;
-      renderPeriods(); renderSlots(); renderSummaryAndPayment();
+    function selectPlan(planKey) {
+      state.plan = planKey;
+      renderPlans();
+      renderSummaryAndPayment();
+      mountCalEmbed();
     }
-    function selectSlot(label) { state.slot = label; renderSlots(); renderSummaryAndPayment(); }
 
     function copyUpiId() {
       copyTextSafe(CONFIG.upiId);
@@ -950,6 +906,7 @@
     function submitBooking() {
       const name = document.getElementById("input-name").value.trim();
       const whatsapp = document.getElementById("input-whatsapp").value.trim();
+      const slot = document.getElementById("input-cal-slot").value.trim() || state.bookedSlot || "Cal.com slot";
       const note = document.getElementById("input-note").value.trim();
       const errorEl = document.getElementById("form-error");
 
@@ -965,15 +922,9 @@
         document.getElementById("input-whatsapp").focus();
         return;
       }
-      if (!state.slot) {
-        errorEl.textContent = "Please select an available preferred IST time slot.";
-        errorEl.classList.remove("hidden");
-        return;
-      }
 
       errorEl.classList.add("hidden");
       const plan = PLANS[state.plan];
-      const day = DAYS[state.dayIndex];
       const priceText = formatPrimaryPrice(state.plan);
       const refId = "UNS-" + Math.floor(1000 + Math.random() * 9000);
 
@@ -990,7 +941,7 @@
         ``,
         `Ref ID: ${refId}`,
         `Package: ${plan.name} (${plan.duration}) — ${priceText}`,
-        `Preferred Slot: ${day.fullLabel}, ${state.slot} IST`,
+        `Cal.com Slot: ${slot}`,
         `Name: ${name}`,
         `WhatsApp: ${whatsapp}`,
         note ? `Context: ${note}` : null,
@@ -1002,7 +953,7 @@
 
       document.getElementById("conf-ref").textContent = refId;
       document.getElementById("conf-session").textContent = `${plan.name} (${plan.duration})`;
-      document.getElementById("conf-datetime").textContent = `${day.fullLabel} · ${state.slot} IST`;
+      document.getElementById("conf-datetime").textContent = slot;
       document.getElementById("conf-client").textContent = `${name} (${whatsapp})`;
       document.getElementById("conf-payment").textContent = `${priceText} · ${paymentRef}`;
       document.getElementById("whatsapp-confirm-link").setAttribute("href", waUrl);
@@ -1014,19 +965,27 @@
       try { window.open(waUrl, "_blank", "noopener,noreferrer"); } catch (e) {}
     }
 
-    function resetBooking() {
+    function closeConfirmationView() {
       document.getElementById("input-name").value = "";
       document.getElementById("input-whatsapp").value = "";
+      document.getElementById("input-cal-slot").value = "";
       document.getElementById("input-note").value = "";
       document.getElementById("input-upi-ref").value = "";
       const usdRef = document.getElementById("input-usd-ref");
       if (usdRef) usdRef.value = "";
+      state.bookedSlot = "";
       document.getElementById("confirmation-view").classList.add("hidden");
       document.getElementById("booking-flow-container").classList.remove("hidden");
       document.getElementById("book").scrollIntoView({ behavior: "smooth" });
+      try { window.close(); } catch (e) {}
     }
 
-    window.addEventListener("DOMContentLoaded", () => { autoSelectValidPeriodAndSlot(true); renderAll(); });
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+      mountCalEmbed();
+      const slotInput = document.getElementById("input-cal-slot");
+      if (slotInput) slotInput.addEventListener("input", renderSummaryAndPayment);
+    });
     window.addEventListener("load", () => { if (state.currency === "INR") renderQrCanvas(); });
   </script>
 </body>
