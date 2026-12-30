@@ -311,15 +311,30 @@
             Real-time calendar availability with automatic timezone conversion &mdash; then complete payment &amp; WhatsApp confirmation below.
           </p>
 
-          <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px]">
+          <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px] relative">
             <div id="cal-inline-embed" class="w-full min-h-[520px]"></div>
+            <div id="cal-fallback" class="hidden p-6 text-center space-y-3">
+              <p class="text-[14px] font-semibold text-primaryText">Cal.com embed unavailable for this slug.</p>
+              <p class="text-[12.5px] text-secondaryText max-w-[460px] mx-auto">
+                Verify the event type is published in Cal.com, book in a new tab, or enter your preferred slot in Step 3.
+              </p>
+              <a
+                id="cal-fallback-link"
+                href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center rounded-xl bg-gold hover:bg-goldHover text-ink text-[13px] font-semibold px-4 py-2.5 transition-colors"
+              >
+                Open Cal.com in new tab
+              </a>
+            </div>
           </div>
 
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-metaText">
             <span id="cal-booking-status">Pick a slot on Cal.com or enter your preferred slot below.</span>
             <a
               id="cal-direct-link"
-              href="https://cal.com/your-cal-username/personal-60"
+              href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min"
               target="_blank"
               rel="noopener noreferrer"
               class="text-gold hover:text-goldHover underline underline-offset-2"
@@ -617,11 +632,10 @@
       instagramHandle: "@tomato_potato_couple"
     };
 
-    // Replace with your real Cal.com event slugs (username/event-slug)
     const CAL_LINKS = {
-      clarity: "your-cal-username/clarity-30",
-      personal: "your-cal-username/personal-60",
-      indepth: "your-cal-username/indepth-90",
+      clarity: "mangipudi-venkatesh-l8dfhk/secret",
+      personal: "mangipudi-venkatesh-l8dfhk/15min",
+      indepth: "mangipudi-venkatesh-l8dfhk/30min",
     };
 
     const PLANS = {
@@ -682,10 +696,15 @@
 
     function mountCalEmbed() {
       const container = document.getElementById("cal-inline-embed");
+      const fallback = document.getElementById("cal-fallback");
+      const fallbackLink = document.getElementById("cal-fallback-link");
       if (!container || typeof window.Cal !== "function") return;
 
-      container.innerHTML = "";
       const calLink = CAL_LINKS[state.plan];
+      if (fallbackLink) fallbackLink.setAttribute("href", `https://cal.com/${calLink}`);
+      if (fallback) fallback.classList.add("hidden");
+
+      container.innerHTML = "";
 
       Cal.ns.unstuck("inline", {
         elementOrSelector: "#cal-inline-embed",
@@ -724,6 +743,14 @@
           renderSummaryAndPayment();
         },
       });
+
+      setTimeout(() => {
+        const iframe = container.querySelector("iframe");
+        const text = (container.innerText || "").toLowerCase();
+        if (!iframe || text.includes("404")) {
+          if (fallback) fallback.classList.remove("hidden");
+        }
+      }, 2500);
     }
 
     function renderQrCanvas() {
