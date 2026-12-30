@@ -40,37 +40,6 @@
   <!-- Scannable UPI QR Code Generator Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 
-  <!-- Cal.com Embed Script -->
-  <script type="text/javascript">
-    (function (C, A, L) {
-      let p = function (a, ar) { a.q.push(ar); };
-      let d = C.document;
-      C.Cal = C.Cal || function () {
-        let cal = C.Cal;
-        let ar = arguments;
-        if (!cal.loaded) {
-          cal.ns = {};
-          cal.q = cal.q || [];
-          d.head.appendChild(d.createElement("script")).src = A;
-          cal.loaded = true;
-        }
-        if (ar[0] === L) {
-          const api = function () { p(api, arguments); };
-          const namespace = ar[1];
-          api.q = api.q || [];
-          if (typeof namespace === "string") {
-            cal.ns[namespace] = cal.ns[namespace] || api;
-            p(cal.ns[namespace], ar);
-            p(cal, ["initNamespace", namespace]);
-          } else p(cal, ar);
-          return;
-        }
-        p(cal, ar);
-      };
-    })(window, "https://app.cal.com/embed/embed.js", "init");
-    Cal("init", "unstuck", { origin: "https://app.cal.com" });
-  </script>
-
   <style>
     * { box-sizing: border-box; }
     html {
@@ -298,50 +267,32 @@
           </div>
         </div>
 
-        <!-- STEP 2: EMBEDDED CAL.COM SLOT PICKER -->
+        <!-- STEP 2: CAL.COM SLOT PICKER (NEW TAB) -->
         <div class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText">
-              02 &middot; Select Live Date &amp; Time (Cal.com)
+              02 &middot; Pick Your Time on Cal.com
             </p>
             <span id="cal-selected-plan-label" class="text-[12px] font-medium text-gold">Personal Advisory Session &middot; 60 mins</span>
           </div>
 
-          <p class="text-[12px] text-secondaryText mb-4">
-            Real-time calendar availability with automatic timezone conversion &mdash; then complete payment &amp; WhatsApp confirmation below.
+          <p class="text-[13px] text-secondaryText leading-relaxed mb-4">
+            Open your live Cal.com calendar in a new tab to reserve a slot with automatic timezone conversion, then enter your booked time in Step 3.
           </p>
 
-          <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px] relative">
-            <div id="cal-inline-embed" class="w-full min-h-[520px]"></div>
-            <div id="cal-fallback" class="hidden p-6 text-center space-y-3">
-              <p class="text-[14px] font-semibold text-primaryText">Cal.com embed unavailable for this slug.</p>
-              <p class="text-[12.5px] text-secondaryText max-w-[460px] mx-auto">
-                Verify the event type is published in Cal.com, book in a new tab, or enter your preferred slot in Step 3.
-              </p>
-              <a
-                id="cal-fallback-link"
-                href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center justify-center rounded-xl bg-gold hover:bg-goldHover text-ink text-[13px] font-semibold px-4 py-2.5 transition-colors"
-              >
-                Open Cal.com in new tab
-              </a>
-            </div>
-          </div>
-
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-metaText">
-            <span id="cal-booking-status">Pick a slot on Cal.com or enter your preferred slot below.</span>
-            <a
-              id="cal-direct-link"
-              href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-gold hover:text-goldHover underline underline-offset-2"
-            >
-              Open Cal.com in new tab
-            </a>
-          </div>
+          <a
+            id="cal-direct-link"
+            href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="min-h-[48px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[14px] font-bold flex items-center justify-center gap-2 transition-colors"
+          >
+            Open Cal.com in new tab
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
         </div>
 
         <!-- STEP 3: DETAILS & PAYMENT -->
@@ -375,9 +326,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label for="input-cal-slot" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                  Booked Cal.com Slot (Auto-filled on booking)
+                  Booked Cal.com Slot
                 </label>
-                <input id="input-cal-slot" type="text" placeholder="Auto-filled from Cal.com or enter slot" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+                <input id="input-cal-slot" type="text" placeholder="e.g. Thu, 31 Dec · 6:00 PM IST" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
               </div>
 
               <div>
@@ -644,7 +595,7 @@
       indepth: { name: "In Depth Advisory Session", duration: "90 mins", inr: 2199, usd: 50 },
     };
 
-    const state = { currency: "INR", plan: "personal", bookedSlot: "", lastBookingMessage: "" };
+    const state = { currency: "INR", plan: "personal", lastBookingMessage: "" };
     let toastTimer = null;
 
     function showToast(msg) {
@@ -692,65 +643,6 @@
     function formatSecondaryPrice(planKey) {
       const p = PLANS[planKey];
       return state.currency === "INR" ? `$${p.usd} USD` : `₹${p.inr.toLocaleString("en-IN")}`;
-    }
-
-    function mountCalEmbed() {
-      const container = document.getElementById("cal-inline-embed");
-      const fallback = document.getElementById("cal-fallback");
-      const fallbackLink = document.getElementById("cal-fallback-link");
-      if (!container || typeof window.Cal !== "function") return;
-
-      const calLink = CAL_LINKS[state.plan];
-      if (fallbackLink) fallbackLink.setAttribute("href", `https://cal.com/${calLink}`);
-      if (fallback) fallback.classList.add("hidden");
-
-      container.innerHTML = "";
-
-      Cal.ns.unstuck("inline", {
-        elementOrSelector: "#cal-inline-embed",
-        calLink,
-        layout: "month_view",
-        config: {
-          theme: "dark",
-          layout: "month_view",
-        },
-      });
-
-      Cal.ns.unstuck("ui", {
-        theme: "dark",
-        styles: { branding: { brandColor: "#DFBD7E" } },
-        hideEventTypeDetails: false,
-        layout: "month_view",
-      });
-
-      Cal.ns.unstuck("on", {
-        action: "bookingSuccessful",
-        callback: (e) => {
-          const detail = (e && e.detail) || {};
-          const startTime = detail.data && detail.data.startTime ? new Date(detail.data.startTime) : null;
-          const formatted = startTime && !isNaN(startTime.getTime())
-            ? startTime.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " IST"
-            : "Booked on Cal.com";
-
-          state.bookedSlot = formatted;
-          const slotInput = document.getElementById("input-cal-slot");
-          if (slotInput) slotInput.value = formatted;
-
-          const statusEl = document.getElementById("cal-booking-status");
-          if (statusEl) statusEl.textContent = `Slot locked on Cal.com: ${formatted}`;
-
-          showToast("Cal.com slot selected ✓");
-          renderSummaryAndPayment();
-        },
-      });
-
-      setTimeout(() => {
-        const iframe = container.querySelector("iframe");
-        const text = (container.innerText || "").toLowerCase();
-        if (!iframe || text.includes("404")) {
-          if (fallback) fallback.classList.remove("hidden");
-        }
-      }, 2500);
     }
 
     function renderQrCanvas() {
@@ -872,7 +764,7 @@
       const plan = PLANS[state.plan];
       const primaryPrice = formatPrimaryPrice(state.plan);
       const slotInputVal = (document.getElementById("input-cal-slot").value || "").trim();
-      const slotText = slotInputVal || state.bookedSlot || "Cal.com slot";
+      const slotText = slotInputVal || "Slot to be confirmed on Cal.com";
       document.getElementById("live-summary-text").textContent = `${plan.name} · ${plan.duration} · ${slotText}`;
       document.getElementById("live-summary-price").textContent = primaryPrice;
 
@@ -910,7 +802,6 @@
       state.plan = planKey;
       renderPlans();
       renderSummaryAndPayment();
-      mountCalEmbed();
     }
 
     function copyUpiId() {
@@ -933,7 +824,7 @@
     function submitBooking() {
       const name = document.getElementById("input-name").value.trim();
       const whatsapp = document.getElementById("input-whatsapp").value.trim();
-      const slot = document.getElementById("input-cal-slot").value.trim() || state.bookedSlot || "Cal.com slot";
+      const slot = document.getElementById("input-cal-slot").value.trim() || "Slot to be confirmed on Cal.com";
       const note = document.getElementById("input-note").value.trim();
       const errorEl = document.getElementById("form-error");
 
@@ -1000,7 +891,6 @@
       document.getElementById("input-upi-ref").value = "";
       const usdRef = document.getElementById("input-usd-ref");
       if (usdRef) usdRef.value = "";
-      state.bookedSlot = "";
       document.getElementById("confirmation-view").classList.add("hidden");
       document.getElementById("booking-flow-container").classList.remove("hidden");
       document.getElementById("book").scrollIntoView({ behavior: "smooth" });
@@ -1009,7 +899,6 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       renderAll();
-      mountCalEmbed();
       const slotInput = document.getElementById("input-cal-slot");
       if (slotInput) slotInput.addEventListener("input", renderSummaryAndPayment);
     });
