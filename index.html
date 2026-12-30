@@ -448,13 +448,13 @@
           <div id="cal-locked-card" class="rounded-xl bg-obsidian p-5 hairline text-center space-y-2">
             <p class="text-[14px] font-semibold text-primaryText">Calendar is locked until payment details are entered</p>
             <p class="text-[12.5px] text-secondaryText max-w-[460px] mx-auto">
-              Complete Step 2 above and click <span class="text-gold font-medium">Payment Done. Pick a Slot.</span> to save your details and unlock the calendar.
+              Complete Step 2 above and click <span class="text-gold font-medium">Payment Done. Pick a Slot.</span> to unlock the calendar.
             </p>
           </div>
 
           <div id="cal-unlocked-wrap" class="hidden space-y-3">
             <p class="text-[12px] text-secondaryText">
-              Your payment details are saved &mdash; pick your slot below and click <span class="text-primaryText font-medium">Slot Booked</span> once scheduled.
+              Pick your slot below and click <span class="text-primaryText font-medium">Slot Booked</span> once scheduled to record your booking.
             </p>
 
             <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px] relative">
@@ -630,7 +630,7 @@
     const CONFIG = {
       upiId: "7347584980@upi",
       payeeName: "Deeksha Devi",
-      googleSheetWebhookUrl: "https://script.google.com/macros/s/AKfycbzfwV1-aO7lXSBVEs_R0qunYIMA1YN1za4SigftPyOPYYxEvRNzSjRE0s4t7-udf0f4cg/exec",
+      googleSheetWebhookUrl: "https://script.google.com/macros/s/AKfycbyvcPj7c8hkNXv2Exn7Aj6TdxAk1E5Heh0G1BcIEFM3tDSjuo2TYctNP_kJc5Ey1_TEuA/exec",
       paypalMeUrl: "",
       instagramHandle: "@tomato_potato_couple"
     };
@@ -773,7 +773,6 @@
     function paymentDoneAndPickSlot() {
       const name = document.getElementById("input-name").value.trim();
       const whatsapp = document.getElementById("input-whatsapp").value.trim();
-      const note = document.getElementById("input-note").value.trim();
       const upiRef = document.getElementById("input-upi-ref").value.trim();
       const checked = document.getElementById("payment-confirm-check").checked;
       const errorEl = document.getElementById("form-error");
@@ -807,26 +806,12 @@
         state.refId = "UNS-" + Math.floor(1000 + Math.random() * 9000);
       }
 
-      const plan = PLANS[state.plan];
-      sendToGoogleSheet({
-        refId: state.refId,
-        stage: "payment_done",
-        session: `${plan.name} (${plan.duration})`,
-        currency: state.currency,
-        amount: formatPrimaryPrice(state.plan),
-        name,
-        whatsapp,
-        note,
-        transactionRef: getPaymentRefValue(),
-        slot: "Picking slot on Cal.com",
-      });
-
       state.calendarUnlocked = true;
       document.getElementById("cal-locked-card").classList.add("hidden");
       document.getElementById("cal-unlocked-wrap").classList.remove("hidden");
       mountCalEmbed();
       document.getElementById("cal-step-section").scrollIntoView({ behavior: "smooth" });
-      showToast("Saved & calendar unlocked ✓");
+      showToast("Calendar unlocked ✓");
     }
 
     function renderQrCanvas() {
