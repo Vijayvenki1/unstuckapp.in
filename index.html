@@ -40,6 +40,37 @@
   <!-- Scannable UPI QR Code Generator Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 
+  <!-- Cal.com Embed Script -->
+  <script type="text/javascript">
+    (function (C, A, L) {
+      let p = function (a, ar) { a.q.push(ar); };
+      let d = C.document;
+      C.Cal = C.Cal || function () {
+        let cal = C.Cal;
+        let ar = arguments;
+        if (!cal.loaded) {
+          cal.ns = {};
+          cal.q = cal.q || [];
+          d.head.appendChild(d.createElement("script")).src = A;
+          cal.loaded = true;
+        }
+        if (ar[0] === L) {
+          const api = function () { p(api, arguments); };
+          const namespace = ar[1];
+          api.q = api.q || [];
+          if (typeof namespace === "string") {
+            cal.ns[namespace] = cal.ns[namespace] || api;
+            p(cal.ns[namespace], ar);
+            p(cal, ["initNamespace", namespace]);
+          } else p(cal, ar);
+          return;
+        }
+        p(cal, ar);
+      };
+    })(window, "https://app.cal.com/embed/embed.js", "init");
+    Cal("init", "unstuck", { origin: "https://app.cal.com" });
+  </script>
+
   <style>
     * { box-sizing: border-box; }
     html {
@@ -167,7 +198,7 @@
       </div>
     </section>
 
-    <!-- 3. UNIFIED 3-STEP BOOKING STUDIO -->
+    <!-- 3. PAYMENT-FIRST BOOKING STUDIO -->
     <section id="book" class="pb-12 sm:pb-14">
       <div id="booking-flow-container" class="space-y-7">
 
@@ -267,38 +298,10 @@
           </div>
         </div>
 
-        <!-- STEP 2: CAL.COM SLOT PICKER (NEW TAB) -->
-        <div class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText">
-              02 &middot; Pick Your Time on Cal.com
-            </p>
-            <span id="cal-selected-plan-label" class="text-[12px] font-medium text-gold">Personal Advisory Session &middot; 60 mins</span>
-          </div>
-
-          <p class="text-[13px] text-secondaryText leading-relaxed mb-4">
-            Open your live Cal.com calendar in a new tab to reserve a slot with automatic timezone conversion, then enter your booked time in Step 3.
-          </p>
-
-          <a
-            id="cal-direct-link"
-            href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="min-h-[48px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[14px] font-bold flex items-center justify-center gap-2 transition-colors"
-          >
-            Open Cal.com in new tab
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="7" y1="17" x2="17" y2="7"></line>
-              <polyline points="7 7 17 7 17 17"></polyline>
-            </svg>
-          </a>
-        </div>
-
-        <!-- STEP 3: DETAILS & PAYMENT -->
+        <!-- STEP 2: DETAILS & PAYMENT FIRST -->
         <div class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
           <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText mb-3.5">
-            03 &middot; Details &amp; Payment
+            02 &middot; Details &amp; Payment (Unlock Calendar)
           </p>
 
           <div class="rounded-xl bg-gold/[0.07] border border-gold/25 px-3.5 py-3 mb-5 flex flex-wrap items-center justify-between gap-2">
@@ -323,20 +326,11 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="input-cal-slot" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                  Booked Cal.com Slot
-                </label>
-                <input id="input-cal-slot" type="text" placeholder="e.g. Thu, 31 Dec · 6:00 PM IST" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
-              </div>
-
-              <div>
-                <label for="input-note" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                  What would you like clarity on? <span class="text-metaText font-normal">(Optional)</span>
-                </label>
-                <input id="input-note" type="text" placeholder="A brief line or two helps us start with context..." class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
-              </div>
+            <div>
+              <label for="input-note" class="block text-[12px] font-medium text-secondaryText mb-1.5">
+                What would you like clarity on? <span class="text-metaText font-normal">(Optional)</span>
+              </label>
+              <input id="input-note" type="text" placeholder="A brief line or two helps us start with context..." class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
           </div>
 
@@ -385,8 +379,10 @@
             </a>
 
             <div>
-              <label for="input-upi-ref" class="sr-only">UPI Reference or Last 4 digits</label>
-              <input id="input-upi-ref" type="text" placeholder="UPI Reference / Last 4 digits (or share screenshot on WhatsApp)" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+              <label for="input-upi-ref" class="block text-[12px] font-medium text-secondaryText mb-1.5">
+                UPI Reference / Last 4 digits <span class="text-gold">*</span>
+              </label>
+              <input id="input-upi-ref" type="text" placeholder="Enter UPI UTR / Last 4 digits after paying" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
           </div>
 
@@ -411,27 +407,103 @@
                   <polyline points="7 7 17 7 17 17"></polyline>
                 </svg>
               </a>
-              <input id="input-usd-ref" type="text" placeholder="PayPal Transaction ID / Email used (Optional)" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+              <input id="input-usd-ref" type="text" placeholder="PayPal Transaction ID / Email used" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
 
-            <div id="usd-whatsapp-card" class="rounded-xl bg-surface p-4 hairline">
-              <p class="text-[13px] font-semibold text-primaryText mb-1">NRI &amp; International Payment</p>
+            <div id="usd-whatsapp-card" class="rounded-xl bg-surface p-4 hairline space-y-3">
+              <p class="text-[13px] font-semibold text-primaryText">NRI &amp; International Payment</p>
               <p class="text-[13px] text-secondaryText leading-relaxed">
-                Reserve your preferred slot below. Tap <span class="text-primaryText font-medium">Hold Slot &amp; Get USD Link on WhatsApp</span> and we will send your direct PayPal / USD checkout link right away.
+                Enter your reference or note below to request the USD checkout link and unlock slot selection.
               </p>
+              <input id="input-usd-ref" type="text" placeholder="Email / Note for USD link (Optional)" class="min-h-[44px] w-full rounded-xl bg-obsidian px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
           </div>
+
+          <label class="flex items-start gap-2.5 text-[12.5px] text-secondaryText mb-4 cursor-pointer">
+            <input id="payment-confirm-check" type="checkbox" class="mt-0.5 h-4 w-4 accent-[#DFBD7E]" />
+            <span>I have initiated payment (or requested USD link) and will share proof on WhatsApp if needed.</span>
+          </label>
 
           <p id="form-error" class="hidden mb-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-2.5 text-[13px] font-medium text-rose-300"></p>
 
           <button
             type="button"
-            id="confirm-cta"
-            onclick="submitBooking()"
+            id="unlock-cal-btn"
+            onclick="unlockCalendar()"
             class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-bold tracking-[-0.01em] transition-colors cursor-pointer"
           >
-            Confirm Slot on WhatsApp
+            Payment Done &middot; Unlock Calendar
           </button>
+        </div>
+
+        <!-- STEP 3: CAL.COM SLOT PICKER (LOCKED UNTIL PAYMENT STEP) -->
+        <div id="cal-step-section" class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText">
+              03 &middot; Select Live Date &amp; Time (Cal.com)
+            </p>
+            <span id="cal-selected-plan-label" class="text-[12px] font-medium text-gold">Personal Advisory Session &middot; 60 mins</span>
+          </div>
+
+          <div id="cal-locked-card" class="rounded-xl bg-obsidian p-5 hairline text-center space-y-2">
+            <p class="text-[14px] font-semibold text-primaryText">Calendar is locked until payment details are entered</p>
+            <p class="text-[12.5px] text-secondaryText max-w-[460px] mx-auto">
+              Complete Step 2 above and click <span class="text-gold font-medium">Payment Done &middot; Unlock Calendar</span> to pick your slot.
+            </p>
+          </div>
+
+          <div id="cal-unlocked-wrap" class="hidden space-y-3">
+            <p class="text-[12px] text-secondaryText">
+              Real-time calendar availability &mdash; after booking your slot below, send your WhatsApp confirmation.
+            </p>
+
+            <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px] relative">
+              <div id="cal-inline-embed" class="w-full min-h-[520px]"></div>
+              <div id="cal-fallback" class="hidden p-6 text-center space-y-3">
+                <p class="text-[14px] font-semibold text-primaryText">Cal.com embed unavailable for this slug.</p>
+                <a
+                  id="cal-fallback-link"
+                  href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center rounded-xl bg-gold hover:bg-goldHover text-ink text-[13px] font-semibold px-4 py-2.5 transition-colors"
+                >
+                  Open Cal.com in new tab
+                </a>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-metaText">
+              <span id="cal-booking-status">Pick a slot on Cal.com or enter it below.</span>
+              <a
+                id="cal-direct-link"
+                href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-gold hover:text-goldHover underline underline-offset-2"
+              >
+                Open Cal.com in new tab
+              </a>
+            </div>
+
+            <div class="pt-2 space-y-3">
+              <div>
+                <label for="input-cal-slot" class="block text-[12px] font-medium text-secondaryText mb-1.5">
+                  Booked Cal.com Slot (Auto-filled or paste exact date/time)
+                </label>
+                <input id="input-cal-slot" type="text" placeholder="e.g. Thu, 31 Dec · 9:30 AM IST" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+              </div>
+
+              <button
+                type="button"
+                id="confirm-cta"
+                onclick="submitBooking()"
+                class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-bold tracking-[-0.01em] transition-colors cursor-pointer"
+              >
+                Confirm Slot on WhatsApp
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -595,7 +667,7 @@
       indepth: { name: "In Depth Advisory Session", duration: "90 mins", inr: 2199, usd: 50 },
     };
 
-    const state = { currency: "INR", plan: "personal", lastBookingMessage: "" };
+    const state = { currency: "INR", plan: "personal", calendarUnlocked: false, bookedSlot: "", lastBookingMessage: "" };
     let toastTimer = null;
 
     function showToast(msg) {
@@ -643,6 +715,99 @@
     function formatSecondaryPrice(planKey) {
       const p = PLANS[planKey];
       return state.currency === "INR" ? `$${p.usd} USD` : `₹${p.inr.toLocaleString("en-IN")}`;
+    }
+
+    function mountCalEmbed() {
+      const container = document.getElementById("cal-inline-embed");
+      const fallback = document.getElementById("cal-fallback");
+      const fallbackLink = document.getElementById("cal-fallback-link");
+      if (!container || typeof window.Cal !== "function") return;
+
+      const calLink = CAL_LINKS[state.plan];
+      if (fallbackLink) fallbackLink.setAttribute("href", `https://cal.com/${calLink}`);
+      if (fallback) fallback.classList.add("hidden");
+
+      container.innerHTML = "";
+      const nameVal = (document.getElementById("input-name").value || "").trim();
+
+      Cal.ns.unstuck("inline", {
+        elementOrSelector: "#cal-inline-embed",
+        calLink,
+        layout: "month_view",
+        config: {
+          theme: "dark",
+          layout: "month_view",
+          name: nameVal,
+        },
+      });
+
+      Cal.ns.unstuck("ui", {
+        theme: "dark",
+        styles: { branding: { brandColor: "#DFBD7E" } },
+        hideEventTypeDetails: false,
+        layout: "month_view",
+      });
+
+      Cal.ns.unstuck("on", {
+        action: "bookingSuccessful",
+        callback: (e) => {
+          const detail = (e && e.detail) || {};
+          const startTime = detail.data && detail.data.startTime ? new Date(detail.data.startTime) : null;
+          const formatted = startTime && !isNaN(startTime.getTime())
+            ? startTime.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " IST"
+            : "Booked on Cal.com";
+
+          state.bookedSlot = formatted;
+          const slotInput = document.getElementById("input-cal-slot");
+          if (slotInput) slotInput.value = formatted;
+
+          const statusEl = document.getElementById("cal-booking-status");
+          if (statusEl) statusEl.textContent = `Slot locked on Cal.com: ${formatted}`;
+
+          showToast("Cal.com slot selected ✓");
+          renderSummaryAndPayment();
+        },
+      });
+    }
+
+    function unlockCalendar() {
+      const name = document.getElementById("input-name").value.trim();
+      const whatsapp = document.getElementById("input-whatsapp").value.trim();
+      const upiRef = document.getElementById("input-upi-ref").value.trim();
+      const checked = document.getElementById("payment-confirm-check").checked;
+      const errorEl = document.getElementById("form-error");
+
+      if (!name) {
+        errorEl.textContent = "Please enter your name or preferred name.";
+        errorEl.classList.remove("hidden");
+        document.getElementById("input-name").focus();
+        return;
+      }
+      if (!whatsapp || whatsapp.replace(/\D/g, "").length < 7) {
+        errorEl.textContent = "Please enter a valid WhatsApp number with country code.";
+        errorEl.classList.remove("hidden");
+        document.getElementById("input-whatsapp").focus();
+        return;
+      }
+      if (state.currency === "INR" && !upiRef) {
+        errorEl.textContent = "Please enter your UPI reference / last 4 digits after paying.";
+        errorEl.classList.remove("hidden");
+        document.getElementById("input-upi-ref").focus();
+        return;
+      }
+      if (!checked) {
+        errorEl.textContent = "Please tick the payment confirmation box to unlock the calendar.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      errorEl.classList.add("hidden");
+      state.calendarUnlocked = true;
+      document.getElementById("cal-locked-card").classList.add("hidden");
+      document.getElementById("cal-unlocked-wrap").classList.remove("hidden");
+      mountCalEmbed();
+      document.getElementById("cal-step-section").scrollIntoView({ behavior: "smooth" });
+      showToast("Calendar unlocked ✓");
     }
 
     function renderQrCanvas() {
@@ -758,13 +923,15 @@
       const plan = PLANS[state.plan];
       document.getElementById("cal-selected-plan-label").textContent = `${plan.name} · ${plan.duration}`;
       document.getElementById("cal-direct-link").setAttribute("href", `https://cal.com/${CAL_LINKS[state.plan]}`);
+      document.getElementById("cal-fallback-link").setAttribute("href", `https://cal.com/${CAL_LINKS[state.plan]}`);
     }
 
     function renderSummaryAndPayment() {
       const plan = PLANS[state.plan];
       const primaryPrice = formatPrimaryPrice(state.plan);
-      const slotInputVal = (document.getElementById("input-cal-slot").value || "").trim();
-      const slotText = slotInputVal || "Slot to be confirmed on Cal.com";
+      const slotInput = document.getElementById("input-cal-slot");
+      const slotInputVal = slotInput ? (slotInput.value || "").trim() : "";
+      const slotText = slotInputVal || state.bookedSlot || (state.calendarUnlocked ? "Select slot below" : "Locked until payment");
       document.getElementById("live-summary-text").textContent = `${plan.name} · ${plan.duration} · ${slotText}`;
       document.getElementById("live-summary-price").textContent = primaryPrice;
 
@@ -789,10 +956,6 @@
         paypalWrap.classList.add("hidden"); waUsdCard.classList.remove("hidden");
       }
 
-      document.getElementById("confirm-cta").textContent = state.currency === "INR"
-        ? "Confirm Slot on WhatsApp"
-        : "Hold Slot & Get USD Link on WhatsApp";
-
       if (state.currency === "INR") renderQrCanvas();
     }
 
@@ -802,6 +965,7 @@
       state.plan = planKey;
       renderPlans();
       renderSummaryAndPayment();
+      if (state.calendarUnlocked) mountCalEmbed();
     }
 
     function copyUpiId() {
@@ -824,20 +988,13 @@
     function submitBooking() {
       const name = document.getElementById("input-name").value.trim();
       const whatsapp = document.getElementById("input-whatsapp").value.trim();
-      const slot = document.getElementById("input-cal-slot").value.trim() || "Slot to be confirmed on Cal.com";
+      const slot = (document.getElementById("input-cal-slot").value || "").trim() || state.bookedSlot || "Cal.com slot";
       const note = document.getElementById("input-note").value.trim();
       const errorEl = document.getElementById("form-error");
 
-      if (!name) {
-        errorEl.textContent = "Please enter your name or preferred name.";
+      if (!name || !whatsapp) {
+        errorEl.textContent = "Please complete your name and WhatsApp number in Step 2.";
         errorEl.classList.remove("hidden");
-        document.getElementById("input-name").focus();
-        return;
-      }
-      if (!whatsapp || whatsapp.replace(/\D/g, "").length < 7) {
-        errorEl.textContent = "Please enter a valid WhatsApp number with country code.";
-        errorEl.classList.remove("hidden");
-        document.getElementById("input-whatsapp").focus();
         return;
       }
 
@@ -886,21 +1043,29 @@
     function closeConfirmationView() {
       document.getElementById("input-name").value = "";
       document.getElementById("input-whatsapp").value = "";
-      document.getElementById("input-cal-slot").value = "";
+      const slotInput = document.getElementById("input-cal-slot");
+      if (slotInput) slotInput.value = "";
       document.getElementById("input-note").value = "";
       document.getElementById("input-upi-ref").value = "";
       const usdRef = document.getElementById("input-usd-ref");
       if (usdRef) usdRef.value = "";
+      document.getElementById("payment-confirm-check").checked = false;
+      state.bookedSlot = "";
+      state.calendarUnlocked = false;
+      document.getElementById("cal-unlocked-wrap").classList.add("hidden");
+      document.getElementById("cal-locked-card").classList.remove("hidden");
       document.getElementById("confirmation-view").classList.add("hidden");
       document.getElementById("booking-flow-container").classList.remove("hidden");
+      renderSummaryAndPayment();
       document.getElementById("book").scrollIntoView({ behavior: "smooth" });
       try { window.close(); } catch (e) {}
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       renderAll();
-      const slotInput = document.getElementById("input-cal-slot");
-      if (slotInput) slotInput.addEventListener("input", renderSummaryAndPayment);
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.id === "input-cal-slot") renderSummaryAndPayment();
+      });
     });
     window.addEventListener("load", () => { if (state.currency === "INR") renderQrCanvas(); });
   </script>
