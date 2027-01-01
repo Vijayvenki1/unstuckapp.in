@@ -140,14 +140,14 @@
   <!-- 1. STICKY HEADER -->
   <header class="glass-header sticky top-0 z-40 h-[60px] w-full">
     <div class="mx-auto flex h-full max-w-[880px] items-center justify-between px-4 sm:px-6">
-      <a href="#top" class="flex items-center hover:opacity-90 transition-opacity" aria-label="Home">
+      <a href="/" class="flex items-center hover:opacity-90 transition-opacity" aria-label="Home">
         <img src="/assets/Logo.png" alt="UNSTUCK Logo" class="h-14 w-auto max-w-[240px] object-contain" />
       </a>
       <div class="flex items-center gap-2.5 sm:gap-3">
-        <!-- Live Currency Switcher Pill (INR shown only for India region) -->
-        <div id="currency-switcher" class="inline-flex items-center rounded-full bg-surface p-0.5 hairline" role="group" aria-label="Currency selector">
-          <button type="button" id="curr-btn-inr" onclick="setCurrency('INR')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer bg-gold text-ink"> &#8377; INR </button>
-          <button type="button" id="curr-btn-usd" onclick="setCurrency('USD')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText"> $ USD </button>
+        <!-- Live Currency Switcher Pill (hidden until India is confirmed) -->
+        <div id="currency-switcher" class="hidden inline-flex items-center rounded-full bg-surface p-0.5 hairline" role="group" aria-label="Currency selector">
+          <button type="button" id="curr-btn-inr" onclick="setCurrency('INR')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText"> &#8377; INR </button>
+          <button type="button" id="curr-btn-usd" onclick="setCurrency('USD')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer bg-gold text-ink"> $ USD </button>
         </div>
       </div>
     </div>
@@ -176,7 +176,7 @@
     <section id="book" class="pb-12 sm:pb-14">
       <div id="booking-flow-container" class="space-y-7">
         <!-- STEP 1: CHOOSE A SESSION -->
-        <div>
+        <div id="step-1-session-section">
           <div class="flex items-center justify-between mb-3.5">
             <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText"> 01 &middot; Choose a Session </p>
             <span class="text-[11px] text-metaText">Private 1-on-1 Call</span>
@@ -195,7 +195,7 @@
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-clarity" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">&#8377;799</div>
+                <div id="price-primary-clarity" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">$20 USD</div>
               </div>
             </button>
 
@@ -213,7 +213,7 @@
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-personal" class="text-[16px] sm:text-[17px] font-semibold text-gold tracking-[-0.015em]">&#8377;1,490</div>
+                <div id="price-primary-personal" class="text-[16px] sm:text-[17px] font-semibold text-gold tracking-[-0.015em]">$35 USD</div>
               </div>
             </button>
 
@@ -230,14 +230,14 @@
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-indepth" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">&#8377;2,199</div>
+                <div id="price-primary-indepth" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">$50 USD</div>
               </div>
             </button>
           </div>
         </div>
 
         <!-- STEP 2: DETAILS & PAYMENT FIRST -->
-        <div class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
+        <div id="step-2-payment-section" class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
           <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText mb-3.5"> 02 &middot; Details &amp; Payment (Unlock Calendar) </p>
           <div class="rounded-xl bg-gold/[0.07] border border-gold/25 px-3.5 py-3 mb-5 flex flex-wrap items-center justify-between gap-2">
             <p id="live-summary-text" class="text-[13px] font-medium text-primaryText leading-snug"></p>
@@ -260,8 +260,8 @@
             </div>
           </div>
 
-          <!-- INR PAYMENT PANEL -->
-          <div id="payment-inr" class="rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-4">
+          <!-- INR PAYMENT PANEL (hidden until India is confirmed) -->
+          <div id="payment-inr" class="hidden rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-4">
             <div class="flex items-center justify-between">
               <span class="text-[12px] font-semibold tracking-[0.04em] uppercase text-secondaryText">Instant UPI Payment (INR)</span>
               <span id="upi-amount-badge" class="text-[15px] font-semibold text-gold">&#8377;1,490</span>
@@ -295,8 +295,8 @@
             </div>
           </div>
 
-          <!-- USD PAYMENT PANEL -->
-          <div id="payment-usd" class="hidden rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-3.5">
+          <!-- USD PAYMENT PANEL (shown by default on first paint) -->
+          <div id="payment-usd" class="rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-3.5">
             <div class="flex items-center justify-between">
               <span class="text-[12px] font-semibold tracking-[0.04em] uppercase text-secondaryText">International Payment (USD)</span>
               <span id="usd-amount-badge" class="text-[15px] font-semibold text-gold">$35 USD</span>
@@ -334,7 +334,7 @@
         <!-- STEP 3: CAL.COM SLOT PICKER (LOCKED UNTIL PAYMENT STEP) -->
         <div id="cal-step-section" class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText"> 03 &middot; Select Live Date &amp; Time (<a href="https://app.cal.com" target="_blank" rel="noopener noreferrer" class="hover:text-gold">Cal.com</a>) </p>
+            <p id="cal-step-heading" class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText"> 03 &middot; Select Live Date &amp; Time (<a href="https://app.cal.com" target="_blank" rel="noopener noreferrer" class="hover:text-gold">Cal.com</a>) </p>
             <span id="cal-selected-plan-label" class="text-[12px] font-medium text-gold">Personal Advisory Session &middot; 60 mins</span>
           </div>
           <div id="cal-locked-card" class="rounded-xl bg-obsidian p-5 hairline text-center space-y-2">
@@ -483,7 +483,9 @@
       personal: { name: "Personal Advisory Session", duration: "60 mins", inr: 1490, usd: 35 },
       indepth: { name: "In Depth Advisory Session", duration: "90 mins", inr: 2199, usd: 50 },
     };
-    const state = { currency: "INR", isIndia: true, calendarUnlocked: false, bookedSlot: "", refId: "", plan: "personal" };
+    const REGION_CACHE_KEY = "unstuck_region_in";
+    const DEFAULT_CAL_HEADING_HTML = '03 &middot; Select Live Date &amp; Time (<a href="https://app.cal.com" target="_blank" rel="noopener noreferrer" class="hover:text-gold">Cal.com</a>)';
+    const state = { currency: "USD", isIndia: false, calendarUnlocked: false, bookedSlot: "", refId: "", plan: "personal" };
     let toastTimer = null;
 
     function showToast(msg) {
@@ -549,7 +551,6 @@
     function applyRegionCurrency(isIndia) {
       state.isIndia = Boolean(isIndia);
       const btnInr = document.getElementById("curr-btn-inr");
-      const btnUsd = document.getElementById("curr-btn-usd");
       const switcher = document.getElementById("currency-switcher");
 
       if (state.isIndia) {
@@ -567,20 +568,70 @@
     async function detectRegionCurrency() {
       const params = new URLSearchParams(window.location.search);
       const override = (params.get("region") || "").toUpperCase();
-      if (override === "IN") { applyRegionCurrency(true); return; }
-      if (override === "US" || override === "INTL") { applyRegionCurrency(false); return; }
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 1800);
-      try {
-        const res = await fetch("https://ipapi.co/json/", { signal: controller.signal });
-        if (!res.ok) throw new Error("geo failed");
-        const data = await res.json();
-        applyRegionCurrency((data && data.country_code) === "IN");
-      } catch (_) {
+      if (override === "IN") {
+        sessionStorage.setItem(REGION_CACHE_KEY, "1");
+        applyRegionCurrency(true);
+        return;
+      }
+      if (override === "US" || override === "INTL") {
+        sessionStorage.setItem(REGION_CACHE_KEY, "0");
         applyRegionCurrency(false);
-      } finally {
-        clearTimeout(timer);
+        return;
+      }
+
+      let cached = null;
+      try {
+        cached = sessionStorage.getItem(REGION_CACHE_KEY);
+      } catch (_) {}
+
+      if (cached === "1" || cached === "0") {
+        applyRegionCurrency(cached === "1");
+      }
+
+      const providers = [
+        {
+          url: "https://ipapi.co/json/",
+          parseCode: (data) => data && data.country_code,
+        },
+        {
+          url: "https://ipwho.is/",
+          parseCode: (data) => (data && data.success !== false ? data.country_code : null),
+        },
+      ];
+
+      for (const provider of providers) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1200);
+        try {
+          const res = await fetch(provider.url, {
+            signal: controller.signal,
+            cache: "no-store",
+          });
+          if (!res.ok) continue;
+
+          const data = await res.json();
+          const countryCode = String(provider.parseCode(data) || "").toUpperCase();
+          if (countryCode) {
+            const isIn = countryCode === "IN";
+            try { sessionStorage.setItem(REGION_CACHE_KEY, isIn ? "1" : "0"); } catch (_) {}
+            applyRegionCurrency(isIn);
+            return;
+          }
+        } catch (_) {
+          // Try next provider
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      if (cached === null) {
+        let isKolkataTz = false;
+        try {
+          isKolkataTz = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Kolkata";
+        } catch (_) {
+          isKolkataTz = false;
+        }
+        applyRegionCurrency(isKolkataTz);
       }
     }
 
@@ -618,6 +669,13 @@
           const slotInput = document.getElementById("input-cal-slot");
           if (slotInput) slotInput.value = formatted;
 
+          // Keep only Section 3 visible after booking
+          document.getElementById("step-1-session-section")?.classList.add("hidden");
+          document.getElementById("step-2-payment-section")?.classList.add("hidden");
+
+          const headingEl = document.getElementById("cal-step-heading");
+          if (headingEl) headingEl.textContent = "Booking Details";
+
           document.getElementById("cal-picker-panel")?.classList.add("hidden");
           const bookedBar = document.getElementById("cal-booked-bar");
           const bookedSlotText = document.getElementById("cal-booked-slot-text");
@@ -626,6 +684,7 @@
 
           showToast("Booked on Cal.com ✓");
           renderSummaryAndPayment();
+          document.getElementById("cal-step-section")?.scrollIntoView({ behavior: "smooth" });
         },
       });
     }
@@ -634,6 +693,10 @@
       state.bookedSlot = "";
       const slotInput = document.getElementById("input-cal-slot");
       if (slotInput) slotInput.value = "";
+      document.getElementById("step-1-session-section")?.classList.remove("hidden");
+      document.getElementById("step-2-payment-section")?.classList.remove("hidden");
+      const headingEl = document.getElementById("cal-step-heading");
+      if (headingEl) headingEl.innerHTML = DEFAULT_CAL_HEADING_HTML;
       document.getElementById("cal-booked-bar")?.classList.add("hidden");
       document.getElementById("cal-picker-panel")?.classList.remove("hidden");
       mountCalEmbed();
@@ -861,7 +924,13 @@
       const note = document.getElementById("input-note").value.trim();
       const slot = (document.getElementById("input-cal-slot").value || "").trim() || state.bookedSlot || "Booked on Cal.com";
       const errorEl = document.getElementById("form-error");
-      if (!name || !whatsapp) { errorEl.textContent = "Please complete your name and WhatsApp number in Step 2."; errorEl.classList.remove("hidden"); return; }
+      if (!name || !whatsapp) {
+        document.getElementById("step-1-session-section")?.classList.remove("hidden");
+        document.getElementById("step-2-payment-section")?.classList.remove("hidden");
+        errorEl.textContent = "Please complete your name and WhatsApp number in Step 2.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
       errorEl.classList.add("hidden");
       if (!state.refId) { state.refId = "UNS-" + Math.floor(1000 + Math.random() * 9000); }
       const plan = PLANS[state.plan];
@@ -892,6 +961,10 @@
       state.bookedSlot = "";
       state.refId = "";
       state.calendarUnlocked = false;
+      document.getElementById("step-1-session-section")?.classList.remove("hidden");
+      document.getElementById("step-2-payment-section")?.classList.remove("hidden");
+      const headingEl = document.getElementById("cal-step-heading");
+      if (headingEl) headingEl.innerHTML = DEFAULT_CAL_HEADING_HTML;
       document.getElementById("cal-booked-bar")?.classList.add("hidden");
       document.getElementById("cal-picker-panel")?.classList.remove("hidden");
       document.getElementById("cal-unlocked-wrap").classList.add("hidden");
