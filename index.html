@@ -144,10 +144,10 @@
         <img src="/assets/Logo.png" alt="UNSTUCK Logo" class="h-14 w-auto max-w-[240px] object-contain" />
       </a>
       <div class="flex items-center gap-2.5 sm:gap-3">
-        <!-- Live Currency Switcher Pill (INR shown only for India region) -->
-        <div id="currency-switcher" class="inline-flex items-center rounded-full bg-surface p-0.5 hairline" role="group" aria-label="Currency selector">
-          <button type="button" id="curr-btn-inr" onclick="setCurrency('INR')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer bg-gold text-ink"> &#8377; INR </button>
-          <button type="button" id="curr-btn-usd" onclick="setCurrency('USD')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText"> $ USD </button>
+        <!-- Live Currency Switcher Pill (hidden until India is confirmed) -->
+        <div id="currency-switcher" class="hidden inline-flex items-center rounded-full bg-surface p-0.5 hairline" role="group" aria-label="Currency selector">
+          <button type="button" id="curr-btn-inr" onclick="setCurrency('INR')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText"> &#8377; INR </button>
+          <button type="button" id="curr-btn-usd" onclick="setCurrency('USD')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer bg-gold text-ink"> $ USD </button>
         </div>
       </div>
     </div>
@@ -168,7 +168,7 @@
           100% Confidential
         </span>
         <span aria-hidden="true" class="text-gold/40">&middot;</span>
-        <span>Today's Slot Available</span>
+        <span>Today&rsquo;s Slot Available</span>
       </div>
     </section>
 
@@ -195,7 +195,7 @@
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-clarity" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">&#8377;799</div>
+                <div id="price-primary-clarity" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">$20 USD</div>
               </div>
             </button>
 
@@ -213,7 +213,7 @@
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-personal" class="text-[16px] sm:text-[17px] font-semibold text-gold tracking-[-0.015em]">&#8377;1,490</div>
+                <div id="price-primary-personal" class="text-[16px] sm:text-[17px] font-semibold text-gold tracking-[-0.015em]">$35 USD</div>
               </div>
             </button>
 
@@ -230,7 +230,7 @@
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-indepth" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">&#8377;2,199</div>
+                <div id="price-primary-indepth" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">$50 USD</div>
               </div>
             </button>
           </div>
@@ -260,8 +260,8 @@
             </div>
           </div>
 
-          <!-- INR PAYMENT PANEL -->
-          <div id="payment-inr" class="rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-4">
+          <!-- INR PAYMENT PANEL (hidden until India is confirmed) -->
+          <div id="payment-inr" class="hidden rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-4">
             <div class="flex items-center justify-between">
               <span class="text-[12px] font-semibold tracking-[0.04em] uppercase text-secondaryText">Instant UPI Payment (INR)</span>
               <span id="upi-amount-badge" class="text-[15px] font-semibold text-gold">&#8377;1,490</span>
@@ -295,8 +295,8 @@
             </div>
           </div>
 
-          <!-- USD PAYMENT PANEL -->
-          <div id="payment-usd" class="hidden rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-3.5">
+          <!-- USD PAYMENT PANEL (shown by default on first paint) -->
+          <div id="payment-usd" class="rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-3.5">
             <div class="flex items-center justify-between">
               <span class="text-[12px] font-semibold tracking-[0.04em] uppercase text-secondaryText">International Payment (USD)</span>
               <span id="usd-amount-badge" class="text-[15px] font-semibold text-gold">$35 USD</span>
@@ -483,7 +483,8 @@
       personal: { name: "Personal Advisory Session", duration: "60 mins", inr: 1490, usd: 35 },
       indepth: { name: "In Depth Advisory Session", duration: "90 mins", inr: 2199, usd: 50 },
     };
-    const state = { currency: "INR", isIndia: true, calendarUnlocked: false, bookedSlot: "", refId: "", plan: "personal" };
+    const REGION_CACHE_KEY = "unstuck_region_in";
+    const state = { currency: "USD", isIndia: false, calendarUnlocked: false, bookedSlot: "", refId: "", plan: "personal" };
     let toastTimer = null;
 
     function showToast(msg) {
@@ -566,8 +567,25 @@
     async function detectRegionCurrency() {
       const params = new URLSearchParams(window.location.search);
       const override = (params.get("region") || "").toUpperCase();
-      if (override === "IN") { applyRegionCurrency(true); return; }
-      if (override === "US" || override === "INTL") { applyRegionCurrency(false); return; }
+      if (override === "IN") {
+        sessionStorage.setItem(REGION_CACHE_KEY, "1");
+        applyRegionCurrency(true);
+        return;
+      }
+      if (override === "US" || override === "INTL") {
+        sessionStorage.setItem(REGION_CACHE_KEY, "0");
+        applyRegionCurrency(false);
+        return;
+      }
+
+      let cached = null;
+      try {
+        cached = sessionStorage.getItem(REGION_CACHE_KEY);
+      } catch (_) {}
+
+      if (cached === "1" || cached === "0") {
+        applyRegionCurrency(cached === "1");
+      }
 
       const providers = [
         {
@@ -582,7 +600,7 @@
 
       for (const provider of providers) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 1800);
+        const timer = setTimeout(() => controller.abort(), 1200);
         try {
           const res = await fetch(provider.url, {
             signal: controller.signal,
@@ -593,7 +611,9 @@
           const data = await res.json();
           const countryCode = String(provider.parseCode(data) || "").toUpperCase();
           if (countryCode) {
-            applyRegionCurrency(countryCode === "IN");
+            const isIn = countryCode === "IN";
+            try { sessionStorage.setItem(REGION_CACHE_KEY, isIn ? "1" : "0"); } catch (_) {}
+            applyRegionCurrency(isIn);
             return;
           }
         } catch (_) {
@@ -603,15 +623,15 @@
         }
       }
 
-      // Last-resort timezone fallback when IP providers fail or are blocked
-      let isKolkataTz = false;
-      try {
-        isKolkataTz = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Kolkata";
-      } catch (_) {
-        isKolkataTz = false;
+      if (cached === null) {
+        let isKolkataTz = false;
+        try {
+          isKolkataTz = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Kolkata";
+        } catch (_) {
+          isKolkataTz = false;
+        }
+        applyRegionCurrency(isKolkataTz);
       }
-
-      applyRegionCurrency(isKolkataTz);
     }
 
     function mountCalEmbed() {
