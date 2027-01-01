@@ -140,7 +140,7 @@
   <!-- 1. STICKY HEADER -->
   <header class="glass-header sticky top-0 z-40 h-[60px] w-full">
     <div class="mx-auto flex h-full max-w-[880px] items-center justify-between px-4 sm:px-6">
-      <a href="#top" class="flex items-center hover:opacity-90 transition-opacity" aria-label="Home">
+      <a href="/" class="flex items-center hover:opacity-90 transition-opacity" aria-label="Home">
         <img src="/assets/Logo.png" alt="UNSTUCK Logo" class="h-14 w-auto max-w-[240px] object-contain" />
       </a>
       <div class="flex items-center gap-2.5 sm:gap-3">
@@ -549,7 +549,6 @@
     function applyRegionCurrency(isIndia) {
       state.isIndia = Boolean(isIndia);
       const btnInr = document.getElementById("curr-btn-inr");
-      const btnUsd = document.getElementById("curr-btn-usd");
       const switcher = document.getElementById("currency-switcher");
 
       if (state.isIndia) {
@@ -570,18 +569,49 @@
       if (override === "IN") { applyRegionCurrency(true); return; }
       if (override === "US" || override === "INTL") { applyRegionCurrency(false); return; }
 
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 1800);
-      try {
-        const res = await fetch("https://ipapi.co/json/", { signal: controller.signal });
-        if (!res.ok) throw new Error("geo failed");
-        const data = await res.json();
-        applyRegionCurrency((data && data.country_code) === "IN");
-      } catch (_) {
-        applyRegionCurrency(false);
-      } finally {
-        clearTimeout(timer);
+      const providers = [
+        {
+          url: "https://ipapi.co/json/",
+          parseCode: (data) => data && data.country_code,
+        },
+        {
+          url: "https://ipwho.is/",
+          parseCode: (data) => (data && data.success !== false ? data.country_code : null),
+        },
+      ];
+
+      for (const provider of providers) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1800);
+        try {
+          const res = await fetch(provider.url, {
+            signal: controller.signal,
+            cache: "no-store",
+          });
+          if (!res.ok) continue;
+
+          const data = await res.json();
+          const countryCode = String(provider.parseCode(data) || "").toUpperCase();
+          if (countryCode) {
+            applyRegionCurrency(countryCode === "IN");
+            return;
+          }
+        } catch (_) {
+          // Try next provider
+        } finally {
+          clearTimeout(timer);
+        }
       }
+
+      // Last-resort timezone fallback when IP providers fail or are blocked
+      let isKolkataTz = false;
+      try {
+        isKolkataTz = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Kolkata";
+      } catch (_) {
+        isKolkataTz = false;
+      }
+
+      applyRegionCurrency(isKolkataTz);
     }
 
     function mountCalEmbed() {
