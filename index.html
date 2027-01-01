@@ -198,7 +198,6 @@
               </div>
               <div class="text-right shrink-0">
                 <div id="price-primary-clarity" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">&#8377;799</div>
-                <div id="price-secondary-clarity" class="text-[11px] text-metaText mt-0.5">$20 USD</div>
               </div>
             </button>
 
@@ -217,7 +216,6 @@
               </div>
               <div class="text-right shrink-0">
                 <div id="price-primary-personal" class="text-[16px] sm:text-[17px] font-semibold text-gold tracking-[-0.015em]">&#8377;1,490</div>
-                <div id="price-secondary-personal" class="text-[11px] text-metaText mt-0.5">$35 USD</div>
               </div>
             </button>
 
@@ -235,7 +233,6 @@
               </div>
               <div class="text-right shrink-0">
                 <div id="price-primary-indepth" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">&#8377;2,199</div>
-                <div id="price-secondary-indepth" class="text-[11px] text-metaText mt-0.5">$50 USD</div>
               </div>
             </button>
           </div>
@@ -531,11 +528,6 @@
       return state.currency === "INR" ? `₹${p.inr.toLocaleString("en-IN")}` : `$${p.usd} USD`;
     }
 
-    function formatSecondaryPrice(planKey) {
-      const p = PLANS[planKey];
-      return state.currency === "INR" ? `$${p.usd} USD` : `₹${p.inr.toLocaleString("en-IN")}`;
-    }
-
     function getPaymentRefValue() {
       if (state.currency === "INR") {
         return document.getElementById("input-upi-ref").value.trim() || "Payment screenshot pending";
@@ -733,7 +725,8 @@
       }
       ["clarity", "personal", "indepth"].forEach((key) => {
         document.getElementById(`price-primary-${key}`).textContent = formatPrimaryPrice(key);
-        document.getElementById(`price-secondary-${key}`).textContent = formatSecondaryPrice(key);
+        const secondaryEl = document.getElementById(`price-secondary-${key}`);
+        if (secondaryEl) secondaryEl.classList.add("hidden");
       });
     }
 
