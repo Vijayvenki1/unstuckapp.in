@@ -8,10 +8,10 @@
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
 
-  <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & Plus Jakarta Sans (Clean UI Sans) -->
+  <!-- Google Fonts: Marcellus (Display Serif) & Epilogue (Body / UI Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,8 +20,9 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['var(--font-display)'],
+            sans: ['var(--font-body)'],
+            ui: ['var(--font-ui)'],
           },
           colors: {
             obsidian: '#09090B',
@@ -74,16 +75,27 @@
   </script>
 
   <style>
+    :root {
+      --font-display: 'Marcellus', Georgia, serif;
+      --font-body: 'Epilogue', sans-serif;
+      --font-ui: 'Epilogue', sans-serif;
+    }
+
     * { box-sizing: border-box; }
     html {
       scroll-behavior: smooth;
       background-color: #09090B;
       color: #F5F5F7;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: var(--font-body);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
-    body { margin: 0; padding: 0; background-color: #09090B; overflow-x: clip; }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #09090B;
+      overflow-x: clip;
+    }
     .hairline { border: 1px solid rgba(255, 255, 255, 0.08); }
     .hairline-t { border-top: 1px solid rgba(255, 255, 255, 0.08); }
     .hairline-b { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
@@ -98,8 +110,14 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
     }
-    .session-card:hover { border-color: rgba(255, 255, 255, 0.16); background-color: #16161C; }
-    .session-card.is-selected { background-color: rgba(223, 189, 126, 0.07); border-color: rgba(223, 189, 126, 0.55); }
+    .session-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      background-color: #16161C;
+    }
+    .session-card.is-selected {
+      background-color: rgba(223, 189, 126, 0.07);
+      border-color: rgba(223, 189, 126, 0.55);
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input:focus, textarea:focus {
@@ -107,16 +125,17 @@
       border-color: rgba(223, 189, 126, 0.65) !important;
       box-shadow: 0 0 0 3px rgba(223, 189, 126, 0.1);
     }
-    button:focus-visible, a:focus-visible { outline: 2px solid #DFBD7E; outline-offset: 2px; }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid #DFBD7E;
+      outline-offset: 2px;
+    }
     #book { scroll-margin-top: 72px; }
     #toast { transition: opacity 0.22s ease, transform 0.22s ease; }
   </style>
 </head>
 <body class="bg-obsidian text-primaryText selection:bg-gold selection:text-ink">
   <!-- Floating Toast Notification -->
-  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 opacity-0 rounded-full bg-surfaceElevated px-4 py-2.5 text-[13px] font-medium text-gold shadow-xl border border-gold/35">
-    Saved
-  </div>
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 opacity-0 rounded-full bg-surfaceElevated px-4 py-2.5 text-[13px] font-medium text-gold shadow-xl border border-gold/35"> Saved </div>
 
   <!-- 1. STICKY HEADER -->
   <header class="glass-header sticky top-0 z-40 h-[60px] w-full">
@@ -127,12 +146,8 @@
       <div class="flex items-center gap-2.5 sm:gap-3">
         <!-- Live Currency Switcher Pill -->
         <div class="inline-flex items-center rounded-full bg-surface p-0.5 hairline" role="group" aria-label="Currency selector">
-          <button type="button" id="curr-btn-inr" onclick="setCurrency('INR')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer bg-gold text-ink">
-            &#8377; INR
-          </button>
-          <button type="button" id="curr-btn-usd" onclick="setCurrency('USD')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText">
-            $ USD
-          </button>
+          <button type="button" id="curr-btn-inr" onclick="setCurrency('INR')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer bg-gold text-ink"> &#8377; INR </button>
+          <button type="button" id="curr-btn-usd" onclick="setCurrency('USD')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText"> $ USD </button>
         </div>
       </div>
     </div>
@@ -141,16 +156,9 @@
   <main id="top" class="mx-auto max-w-[880px] px-4 sm:px-6">
     <!-- 2. EDITORIAL HERO (CENTERED) -->
     <section class="pt-10 pb-8 sm:pt-14 sm:pb-10 text-center">
-      <p class="text-[14px] font-semibold tracking-[0.18em] uppercase text-gold mb-4">
-        TOMATO POTATO &middot; RELATIONSHIP ADVISOR
-      </p>
-      <h1 class="font-serif text-[40px] sm:text-[56px] font-semibold tracking-[-0.015em] leading-[1.05] text-primaryText mb-4 mx-auto max-w-[680px]">
-        Let&rsquo;s make sense of what&rsquo;s happening.
-      </h1>
-      <p class="text-[15px] sm:text-[16.5px] leading-[1.55] text-secondaryText max-w-[440px] mx-auto mb-7">
-        Every relationship has a story.<br />
-        Let&rsquo;s understand yours.
-      </p>
+      <p class="text-[13px] font-semibold tracking-[0.18em] uppercase text-gold mb-4"> TOMATO POTATO &middot; RELATIONSHIP ADVISOR </p>
+      <h1 class="font-serif text-[40px] sm:text-[56px] font-normal tracking-[-0.01em] leading-[1.06] text-primaryText mb-4 mx-auto max-w-[680px]"> Let&rsquo;s make sense of what&rsquo;s happening. </h1>
+      <p class="text-[15px] sm:text-[16.5px] leading-[1.55] text-secondaryText max-w-[440px] mx-auto mb-7"> Every relationship has a story.<br /> Let&rsquo;s understand yours. </p>
       <div class="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-full border border-gold/25 bg-gold/[0.04] px-4 py-2.5 text-[12px] sm:text-[12.5px] text-secondaryText font-medium">
         <span class="inline-flex items-center gap-1.5 text-primaryText/90">
           <svg class="w-3.5 h-3.5 text-gold/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -172,9 +180,7 @@
         <!-- STEP 1: CHOOSE A SESSION -->
         <div>
           <div class="flex items-center justify-between mb-3.5">
-            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText">
-              01 &middot; Choose a Session
-            </p>
+            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText"> 01 &middot; Choose a Session </p>
             <span class="text-[11px] text-metaText">Private 1-on-1 Call</span>
           </div>
           <div class="space-y-2.5" role="radiogroup" aria-label="Session options">
@@ -187,13 +193,11 @@
                     <span class="text-[15px] sm:text-[16px] font-semibold text-primaryText">Clarity Session</span>
                     <span class="text-[12px] text-metaText font-medium">&middot; 30 mins</span>
                   </div>
-                  <p class="text-[13px] text-secondaryText mt-1 leading-relaxed">
-                    For a specific concern or decision.
-                  </p>
+                  <p class="text-[13px] text-secondaryText mt-1 leading-relaxed"> For a specific concern or decision. </p>
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-clarity" class="text-[16px] sm:text-[17px] font-bold text-primaryText tracking-[-0.02em]">&#8377;799</div>
+                <div id="price-primary-clarity" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">&#8377;799</div>
                 <div id="price-secondary-clarity" class="text-[11px] text-metaText mt-0.5">$20 USD</div>
               </div>
             </button>
@@ -208,13 +212,11 @@
                     <span class="text-[12px] text-metaText font-medium">&middot; 60 mins</span>
                     <span class="rounded-full bg-gold/15 border border-gold/30 px-2 py-0.5 text-[10px] font-semibold tracking-[0.06em] uppercase text-gold">Most Chosen</span>
                   </div>
-                  <p class="text-[13px] text-secondaryText mt-1 leading-relaxed">
-                    For a deeper understanding of your situation.
-                  </p>
+                  <p class="text-[13px] text-secondaryText mt-1 leading-relaxed"> For a deeper understanding of your situation. </p>
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-personal" class="text-[16px] sm:text-[17px] font-bold text-gold tracking-[-0.02em]">&#8377;1,490</div>
+                <div id="price-primary-personal" class="text-[16px] sm:text-[17px] font-semibold text-gold tracking-[-0.015em]">&#8377;1,490</div>
                 <div id="price-secondary-personal" class="text-[11px] text-metaText mt-0.5">$35 USD</div>
               </div>
             </button>
@@ -228,13 +230,11 @@
                     <span class="text-[15px] sm:text-[16px] font-semibold text-primaryText">In Depth Advisory Session</span>
                     <span class="text-[12px] text-metaText font-medium">&middot; 90 mins</span>
                   </div>
-                  <p class="text-[13px] text-secondaryText mt-1 leading-relaxed">
-                    For complex situations requiring more time.
-                  </p>
+                  <p class="text-[13px] text-secondaryText mt-1 leading-relaxed"> For complex situations requiring more time. </p>
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <div id="price-primary-indepth" class="text-[16px] sm:text-[17px] font-bold text-primaryText tracking-[-0.02em]">&#8377;2,199</div>
+                <div id="price-primary-indepth" class="text-[16px] sm:text-[17px] font-semibold text-primaryText tracking-[-0.015em]">&#8377;2,199</div>
                 <div id="price-secondary-indepth" class="text-[11px] text-metaText mt-0.5">$50 USD</div>
               </div>
             </button>
@@ -243,32 +243,24 @@
 
         <!-- STEP 2: DETAILS & PAYMENT FIRST -->
         <div class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
-          <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText mb-3.5">
-            02 &middot; Details &amp; Payment (Unlock Calendar)
-          </p>
+          <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText mb-3.5"> 02 &middot; Details &amp; Payment (Unlock Calendar) </p>
           <div class="rounded-xl bg-gold/[0.07] border border-gold/25 px-3.5 py-3 mb-5 flex flex-wrap items-center justify-between gap-2">
             <p id="live-summary-text" class="text-[13px] font-medium text-primaryText leading-snug"></p>
-            <span id="live-summary-price" class="text-[14px] font-bold text-gold shrink-0"></span>
+            <span id="live-summary-price" class="text-[14px] font-semibold text-gold shrink-0"></span>
           </div>
           <div class="space-y-3.5 mb-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label for="input-name" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                  Your Name <span class="text-gold">*</span>
-                </label>
+                <label for="input-name" class="block text-[12px] font-medium text-secondaryText mb-1.5"> Your Name <span class="text-gold">*</span> </label>
                 <input id="input-name" type="text" autocomplete="name" placeholder="Your name or preferred name" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
               </div>
               <div>
-                <label for="input-whatsapp" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                  WhatsApp Number (with country code) <span class="text-gold">*</span>
-                </label>
+                <label for="input-whatsapp" class="block text-[12px] font-medium text-secondaryText mb-1.5"> WhatsApp Number (with country code) <span class="text-gold">*</span> </label>
                 <input id="input-whatsapp" type="tel" autocomplete="tel" placeholder="e.g. +91 98765 43210" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
               </div>
             </div>
             <div>
-              <label for="input-note" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                What would you like clarity on? <span class="text-metaText font-normal">(Optional)</span>
-              </label>
+              <label for="input-note" class="block text-[12px] font-medium text-secondaryText mb-1.5"> What would you like clarity on? <span class="text-metaText font-normal">(Optional)</span> </label>
               <input id="input-note" type="text" placeholder="A brief line or two helps us start with context..." class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
           </div>
@@ -277,15 +269,13 @@
           <div id="payment-inr" class="rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-4">
             <div class="flex items-center justify-between">
               <span class="text-[12px] font-semibold tracking-[0.04em] uppercase text-secondaryText">Instant UPI Payment (INR)</span>
-              <span id="upi-amount-badge" class="text-[15px] font-bold text-gold">&#8377;1,490</span>
+              <span id="upi-amount-badge" class="text-[15px] font-semibold text-gold">&#8377;1,490</span>
             </div>
             <div class="flex flex-col items-center rounded-xl bg-surface p-4 hairline">
               <div id="qr-canvas-wrap" class="rounded-xl bg-white p-3 shadow-sm mb-3 flex items-center justify-center">
                 <canvas id="upi-qr-canvas" width="200" height="200" class="block w-[184px] h-[184px] sm:w-[200px] sm:h-[200px]" aria-label="Scannable UPI QR Code"></canvas>
               </div>
-              <div id="qr-fallback-msg" class="hidden rounded-xl bg-surfaceElevated px-4 py-3 mb-3 text-center text-[12px] text-secondaryText hairline">
-                QR preview unavailable offline. Use <strong class="text-primaryText">Copy UPI ID</strong> or <strong class="text-primaryText">Open UPI App</strong> below.
-              </div>
+              <div id="qr-fallback-msg" class="hidden rounded-xl bg-surfaceElevated px-4 py-3 mb-3 text-center text-[12px] text-secondaryText hairline"> QR preview unavailable offline. Use <strong class="text-primaryText">Copy UPI ID</strong> or <strong class="text-primaryText">Open UPI App</strong> below. </div>
               <p id="qr-payee-name" class="text-[13px] font-semibold text-primaryText">Deeksha Devi</p>
               <p class="text-[12px] text-secondaryText mt-0.5">
                 <span id="qr-upi-id" class="font-medium text-primaryText/90">7347584980@upi</span>
@@ -294,12 +284,8 @@
               </p>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" id="copy-upi-btn" onclick="copyUpiId()" class="min-h-[44px] rounded-xl bg-surfaceElevated hover:bg-white/[0.08] px-3 text-[13px] font-semibold text-primaryText hairline transition-colors cursor-pointer">
-                Copy UPI ID
-              </button>
-              <button type="button" id="download-qr-btn" onclick="downloadQrPng()" class="min-h-[44px] rounded-xl bg-surfaceElevated hover:bg-white/[0.08] px-3 text-[13px] font-semibold text-primaryText hairline transition-colors cursor-pointer">
-                Download QR
-              </button>
+              <button type="button" id="copy-upi-btn" onclick="copyUpiId()" class="min-h-[44px] rounded-xl bg-surfaceElevated hover:bg-white/[0.08] px-3 text-[13px] font-semibold text-primaryText hairline transition-colors cursor-pointer"> Copy UPI ID </button>
+              <button type="button" id="download-qr-btn" onclick="downloadQrPng()" class="min-h-[44px] rounded-xl bg-surfaceElevated hover:bg-white/[0.08] px-3 text-[13px] font-semibold text-primaryText hairline transition-colors cursor-pointer"> Download QR </button>
             </div>
             <a id="upi-intent-link" href="upi://pay?pa=7347584980@upi&pn=Deeksha%20Devi&am=1490&cu=INR" class="min-h-[46px] w-full rounded-xl border border-gold/45 bg-gold/[0.08] hover:bg-gold/[0.15] text-gold text-[13.5px] font-semibold flex items-center justify-center gap-2 transition-colors">
               <span id="upi-intent-text">Open UPI App &middot; &#8377;1,490</span>
@@ -309,9 +295,7 @@
               </svg>
             </a>
             <div>
-              <label for="input-upi-ref" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                Transaction Reference <span class="text-gold">*</span>
-              </label>
+              <label for="input-upi-ref" class="block text-[12px] font-medium text-secondaryText mb-1.5"> Transaction Reference <span class="text-gold">*</span> </label>
               <input id="input-upi-ref" type="text" placeholder="Enter UPI Transaction Reference / UTR" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
             </div>
           </div>
@@ -320,7 +304,7 @@
           <div id="payment-usd" class="hidden rounded-2xl bg-obsidian p-4 sm:p-5 hairline mb-5 space-y-3.5">
             <div class="flex items-center justify-between">
               <span class="text-[12px] font-semibold tracking-[0.04em] uppercase text-secondaryText">International Payment (USD)</span>
-              <span id="usd-amount-badge" class="text-[15px] font-bold text-gold">$35 USD</span>
+              <span id="usd-amount-badge" class="text-[15px] font-semibold text-gold">$35 USD</span>
             </div>
             <div id="usd-paypal-wrap" class="space-y-3">
               <a id="usd-paypal-link" href="https://paypal.me/MangipudiVNVenkatesh/35USD" target="_blank" rel="noopener noreferrer" class="min-h-[46px] w-full rounded-xl border border-gold/45 bg-gold/[0.08] hover:bg-gold/[0.15] text-gold text-[13.5px] font-semibold flex items-center justify-center gap-2 transition-colors">
@@ -335,14 +319,10 @@
                   <p class="text-[11px] uppercase tracking-[0.06em] text-metaText">PayPal.Me Link</p>
                   <p id="usd-paypal-detail" class="text-[13px] font-medium text-primaryText truncate">https://paypal.me/MangipudiVNVenkatesh</p>
                 </div>
-                <button type="button" id="copy-paypal-btn" onclick="copyPayPalDetail()" class="shrink-0 rounded-lg bg-surfaceElevated hover:bg-white/[0.08] px-3 py-2 text-[12px] font-semibold text-primaryText hairline transition-colors cursor-pointer">
-                  Copy
-                </button>
+                <button type="button" id="copy-paypal-btn" onclick="copyPayPalDetail()" class="shrink-0 rounded-lg bg-surfaceElevated hover:bg-white/[0.08] px-3 py-2 text-[12px] font-semibold text-primaryText hairline transition-colors cursor-pointer"> Copy </button>
               </div>
               <div>
-                <label for="input-usd-ref" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                  PayPal Transaction ID / Payer Email <span class="text-gold">*</span>
-                </label>
+                <label for="input-usd-ref" class="block text-[12px] font-medium text-secondaryText mb-1.5"> PayPal Transaction ID / Payer Email <span class="text-gold">*</span> </label>
                 <input id="input-usd-ref" type="text" placeholder="Paste PayPal transaction ID or email used" class="min-h-[44px] w-full rounded-xl bg-surface px-3.5 text-[13px] text-primaryText placeholder:text-metaText hairline transition-colors" />
               </div>
             </div>
@@ -353,54 +333,38 @@
             <span>I have initiated payment (or requested USD link) and saved my transaction reference.</span>
           </label>
           <p id="form-error" class="hidden mb-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-2.5 text-[13px] font-medium text-rose-300"></p>
-          <button type="button" id="unlock-cal-btn" onclick="paymentDoneAndPickSlot()" class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-bold tracking-[-0.01em] transition-colors cursor-pointer">
-            Payment Done. Pick a Slot.
-          </button>
+          <button type="button" id="unlock-cal-btn" onclick="paymentDoneAndPickSlot()" class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer"> Payment Done. Pick a Slot. </button>
         </div>
 
         <!-- STEP 3: CAL.COM SLOT PICKER (LOCKED UNTIL PAYMENT STEP) -->
         <div id="cal-step-section" class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText">
-              03 &middot; Select Live Date &amp; Time (Cal.com)
-            </p>
+            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText"> 03 &middot; Select Live Date &amp; Time (Cal.com) </p>
             <span id="cal-selected-plan-label" class="text-[12px] font-medium text-gold">Personal Advisory Session &middot; 60 mins</span>
           </div>
           <div id="cal-locked-card" class="rounded-xl bg-obsidian p-5 hairline text-center space-y-2">
             <p class="text-[14px] font-semibold text-primaryText">Calendar is locked until payment details are entered</p>
-            <p class="text-[12.5px] text-secondaryText max-w-[460px] mx-auto">
-              Complete Step 2 above and click <span class="text-gold font-medium">Payment Done. Pick a Slot.</span> to unlock the calendar.
-            </p>
+            <p class="text-[12.5px] text-secondaryText max-w-[460px] mx-auto"> Complete Step 2 above and click <span class="text-gold font-medium">Payment Done. Pick a Slot.</span> to unlock the calendar. </p>
           </div>
           <div id="cal-unlocked-wrap" class="hidden space-y-3">
-            <p class="text-[12px] text-secondaryText">
-              Pick your slot below and click <span class="text-primaryText font-medium">Slot Booked</span> once scheduled to record your booking.
-            </p>
+            <p class="text-[12px] text-secondaryText"> Pick your slot below and click <span class="text-primaryText font-medium">Slot Booked</span> once scheduled to record your booking. </p>
             <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px] relative">
               <div id="cal-inline-embed" class="w-full min-h-[520px]"></div>
               <div id="cal-fallback" class="hidden p-6 text-center space-y-3">
                 <p class="text-[14px] font-semibold text-primaryText">Cal.com embed unavailable for this slug.</p>
-                <a id="cal-fallback-link" href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-xl bg-gold hover:bg-goldHover text-ink text-[13px] font-semibold px-4 py-2.5 transition-colors">
-                  Open Cal.com in new tab
-                </a>
+                <a id="cal-fallback-link" href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-xl bg-gold hover:bg-goldHover text-ink text-[13px] font-semibold px-4 py-2.5 transition-colors"> Open Cal.com in new tab </a>
               </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-metaText">
               <span id="cal-booking-status">Pick a slot on Cal.com or enter it below.</span>
-              <a id="cal-direct-link" href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min" target="_blank" rel="noopener noreferrer" class="text-gold hover:text-goldHover underline underline-offset-2">
-                Open Cal.com in new tab
-              </a>
+              <a id="cal-direct-link" href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min" target="_blank" rel="noopener noreferrer" class="text-gold hover:text-goldHover underline underline-offset-2"> Open Cal.com in new tab </a>
             </div>
             <div class="pt-2 space-y-3">
               <div>
-                <label for="input-cal-slot" class="block text-[12px] font-medium text-secondaryText mb-1.5">
-                  Booked Cal.com Slot (Auto-filled or paste exact date/time)
-                </label>
+                <label for="input-cal-slot" class="block text-[12px] font-medium text-secondaryText mb-1.5"> Booked Cal.com Slot (Auto-filled or paste exact date/time) </label>
                 <input id="input-cal-slot" type="text" placeholder="e.g. Thu, 31 Dec · 9:30 AM IST" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
               </div>
-              <button type="button" id="confirm-cta" onclick="submitBooking()" class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-bold tracking-[-0.01em] transition-colors cursor-pointer">
-                Slot Booked
-              </button>
+              <button type="button" id="confirm-cta" onclick="submitBooking()" class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer"> Slot Booked </button>
             </div>
           </div>
         </div>
@@ -416,15 +380,13 @@
           </div>
           <div>
             <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-gold">Slot Booked</p>
-            <h2 class="font-serif text-[26px] sm:text-[30px] font-semibold leading-tight text-primaryText">
-              Your session is recorded.
-            </h2>
+            <h2 class="font-serif text-[26px] sm:text-[30px] font-normal tracking-[-0.005em] leading-tight text-primaryText"> Your session is recorded. </h2>
           </div>
         </div>
         <div class="rounded-xl bg-obsidian p-4 hairline space-y-2.5 text-[13px] mb-5">
           <div class="flex justify-between gap-4">
             <span class="text-metaText">Reference ID</span>
-            <span id="conf-ref" class="font-bold text-gold"></span>
+            <span id="conf-ref" class="font-semibold text-gold"></span>
           </div>
           <div class="flex justify-between gap-4">
             <span class="text-metaText">Session</span>
@@ -443,21 +405,15 @@
             <span id="conf-payment" class="font-semibold text-primaryText text-right"></span>
           </div>
         </div>
-        <p class="text-[13px] text-secondaryText leading-relaxed mb-5">
-          Your booking and transaction reference have been sent to our records. Keep your Reference ID for future support.
-        </p>
-        <button type="button" onclick="closeConfirmationView()" class="min-h-[48px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[14.5px] font-bold transition-colors cursor-pointer">
-          Done &amp; Close
-        </button>
+        <p class="text-[13px] text-secondaryText leading-relaxed mb-5"> Your booking and transaction reference have been sent to our records. Keep your Reference ID for future support. </p>
+        <button type="button" onclick="closeConfirmationView()" class="min-h-[48px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[14.5px] font-semibold transition-colors cursor-pointer"> Done &amp; Close </button>
       </div>
     </section>
 
     <!-- 4. FOCUS AREAS -->
     <section class="py-10 hairline-t">
       <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-gold mb-2">Focus Areas</p>
-      <h2 class="font-serif text-[26px] sm:text-[30px] font-semibold tracking-[-0.01em] text-primaryText mb-4">
-        What we work through
-      </h2>
+      <h2 class="font-serif text-[26px] sm:text-[30px] font-normal tracking-[-0.005em] text-primaryText mb-4"> What we work through </h2>
       <div class="flex flex-wrap gap-2">
         <span class="rounded-full bg-surface px-3.5 py-2 text-[13px] font-medium text-secondaryText hairline">Love Marriage &amp; Family Opposition</span>
         <span class="rounded-full bg-surface px-3.5 py-2 text-[13px] font-medium text-secondaryText hairline">Relationship Clarity</span>
@@ -472,33 +428,23 @@
 
     <!-- 5. CLIENT REFLECTIONS -->
     <section class="py-10 hairline-t">
-      <h2 class="font-serif text-[26px] sm:text-[30px] font-semibold tracking-[-0.01em] text-primaryText mb-1.5">
-        Client Reflections
-      </h2>
-      <p class="text-[13px] text-metaText mb-5">
-        Initials and anonymized outcomes protect client confidentiality.
-      </p>
+      <h2 class="font-serif text-[26px] sm:text-[30px] font-normal tracking-[-0.005em] text-primaryText mb-1.5"> Client Reflections </h2>
+      <p class="text-[13px] text-metaText mb-5"> Initials and anonymized outcomes protect client confidentiality. </p>
       <div class="no-scrollbar flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
         <blockquote class="w-[82%] shrink-0 snap-start sm:w-auto rounded-2xl bg-surface p-5 hairline flex flex-col justify-between gap-4">
-          <p class="text-[13.5px] leading-[1.6] text-primaryText/90">
-            &ldquo;One hour gave me more clarity than months of spiralling with friends. Calm, grounded, and completely judgment-free.&rdquo;
-          </p>
+          <p class="text-[13.5px] leading-[1.6] text-primaryText/90"> &ldquo;One hour gave me more clarity than months of spiralling with friends. Calm, grounded, and completely judgment-free.&rdquo; </p>
           <footer class="text-[12px] font-medium text-metaText">
             <span class="text-gold/90">A.S.</span> &middot; Personal Advisory
           </footer>
         </blockquote>
         <blockquote class="w-[82%] shrink-0 snap-start sm:w-auto rounded-2xl bg-surface p-5 hairline flex flex-col justify-between gap-4">
-          <p class="text-[13.5px] leading-[1.6] text-primaryText/90">
-            &ldquo;Helped us navigate family opposition around our marriage without turning against each other. We left with a clear plan.&rdquo;
-          </p>
+          <p class="text-[13.5px] leading-[1.6] text-primaryText/90"> &ldquo;Helped us navigate family opposition around our marriage without turning against each other. We left with a clear plan.&rdquo; </p>
           <footer class="text-[12px] font-medium text-metaText">
             <span class="text-gold/90">R. &amp; K.</span> &middot; In Depth Advisory
           </footer>
         </blockquote>
         <blockquote class="w-[82%] shrink-0 snap-start sm:w-auto rounded-2xl bg-surface p-5 hairline flex flex-col justify-between gap-4">
-          <p class="text-[13.5px] leading-[1.6] text-primaryText/90">
-            &ldquo;Honest, practical perspective when I was stuck on a difficult commitment decision. Felt safe and respected throughout.&rdquo;
-          </p>
+          <p class="text-[13.5px] leading-[1.6] text-primaryText/90"> &ldquo;Honest, practical perspective when I was stuck on a difficult commitment decision. Felt safe and respected throughout.&rdquo; </p>
           <footer class="text-[12px] font-medium text-metaText">
             <span class="text-gold/90">N.M.</span> &middot; Clarity Session
           </footer>
@@ -508,12 +454,8 @@
 
     <!-- 6. FOOTER -->
     <footer class="py-10 hairline-t text-center space-y-2">
-      <p class="text-[12px] font-semibold tracking-[0.14em] uppercase text-primaryText">
-        UNSTUCK by Tomato Potato &middot; 1:1 Relationship Advisory
-      </p>
-      <p class="text-[12px] text-metaText max-w-[540px] mx-auto leading-relaxed">
-        All sessions are strictly confidential. UNSTUCK provides educational and practical relationship guidance and is not a substitute for clinical or medical therapy.
-      </p>
+      <p class="text-[12px] font-semibold tracking-[0.14em] uppercase text-primaryText"> UNSTUCK by Tomato Potato &middot; 1:1 Relationship Advisory </p>
+      <p class="text-[12px] text-metaText max-w-[540px] mx-auto leading-relaxed"> All sessions are strictly confidential. UNSTUCK provides educational and practical relationship guidance and is not a substitute for clinical or medical therapy. </p>
     </footer>
   </main>
 
@@ -566,9 +508,7 @@
         document.execCommand("copy");
         document.body.removeChild(ta);
         return true;
-      } catch (e) {
-        return false;
-      }
+      } catch (e) { return false; }
     }
 
     function buildUpiUri(planKey) {
@@ -654,41 +594,13 @@
       const usdRef = document.getElementById("input-usd-ref").value.trim();
       const checked = document.getElementById("payment-confirm-check").checked;
       const errorEl = document.getElementById("form-error");
-
-      if (!name) {
-        errorEl.textContent = "Please enter your name or preferred name.";
-        errorEl.classList.remove("hidden");
-        document.getElementById("input-name").focus();
-        return;
-      }
-      if (!whatsapp || whatsapp.replace(/\D/g, "").length < 7) {
-        errorEl.textContent = "Please enter a valid WhatsApp number with country code.";
-        errorEl.classList.remove("hidden");
-        document.getElementById("input-whatsapp").focus();
-        return;
-      }
-      if (state.currency === "INR" && !upiRef) {
-        errorEl.textContent = "Please enter your Transaction Reference after paying.";
-        errorEl.classList.remove("hidden");
-        document.getElementById("input-upi-ref").focus();
-        return;
-      }
-      if (state.currency === "USD" && !usdRef) {
-        errorEl.textContent = "Please enter your PayPal transaction ID or payer email.";
-        errorEl.classList.remove("hidden");
-        document.getElementById("input-usd-ref").focus();
-        return;
-      }
-      if (!checked) {
-        errorEl.textContent = "Please tick the payment confirmation box to continue.";
-        errorEl.classList.remove("hidden");
-        return;
-      }
-
+      if (!name) { errorEl.textContent = "Please enter your name or preferred name."; errorEl.classList.remove("hidden"); document.getElementById("input-name").focus(); return; }
+      if (!whatsapp || whatsapp.replace(/\D/g, "").length < 7) { errorEl.textContent = "Please enter a valid WhatsApp number with country code."; errorEl.classList.remove("hidden"); document.getElementById("input-whatsapp").focus(); return; }
+      if (state.currency === "INR" && !upiRef) { errorEl.textContent = "Please enter your Transaction Reference after paying."; errorEl.classList.remove("hidden"); document.getElementById("input-upi-ref").focus(); return; }
+      if (state.currency === "USD" && !usdRef) { errorEl.textContent = "Please enter your PayPal transaction ID or payer email."; errorEl.classList.remove("hidden"); document.getElementById("input-usd-ref").focus(); return; }
+      if (!checked) { errorEl.textContent = "Please tick the payment confirmation box to continue."; errorEl.classList.remove("hidden"); return; }
       errorEl.classList.add("hidden");
-      if (!state.refId) {
-        state.refId = "UNS-" + Math.floor(1000 + Math.random() * 9000);
-      }
+      if (!state.refId) { state.refId = "UNS-" + Math.floor(1000 + Math.random() * 9000); }
       state.calendarUnlocked = true;
       document.getElementById("cal-locked-card").classList.add("hidden");
       document.getElementById("cal-unlocked-wrap").classList.remove("hidden");
@@ -702,11 +614,7 @@
       const wrap = document.getElementById("qr-canvas-wrap");
       const fallback = document.getElementById("qr-fallback-msg");
       if (!canvas) return;
-      if (typeof window.qrcode !== "function") {
-        wrap.classList.add("hidden");
-        fallback.classList.remove("hidden");
-        return;
-      }
+      if (typeof window.qrcode !== "function") { wrap.classList.add("hidden"); fallback.classList.remove("hidden"); return; }
       try {
         const qr = window.qrcode(0, "M");
         qr.addData(buildUpiUri(state.plan));
@@ -729,18 +637,12 @@
         }
         wrap.classList.remove("hidden");
         fallback.classList.add("hidden");
-      } catch (err) {
-        wrap.classList.add("hidden");
-        fallback.classList.remove("hidden");
-      }
+      } catch (err) { wrap.classList.add("hidden"); fallback.classList.remove("hidden"); }
     }
 
     function downloadQrPng() {
       const qrCanvas = document.getElementById("upi-qr-canvas");
-      if (!qrCanvas || typeof window.qrcode !== "function") {
-        showToast("QR unavailable. Please copy UPI ID.");
-        return;
-      }
+      if (!qrCanvas || typeof window.qrcode !== "function") { showToast("QR unavailable. Please copy UPI ID."); return; }
       try {
         const plan = PLANS[state.plan];
         const card = document.createElement("canvas");
@@ -754,27 +656,27 @@
         ctx.lineWidth = 3;
         ctx.strokeRect(20, 20, w - 40, h - 40);
         ctx.fillStyle = "#DFBD7E";
-        ctx.font = "600 22px sans-serif";
+        ctx.font = "600 22px Epilogue, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("UNSTUCK · RELATIONSHIP ADVISORY", w / 2, 82);
         ctx.fillStyle = "#F5F5F7";
-        ctx.font = "700 28px sans-serif";
+        ctx.font = "400 28px Marcellus, Georgia, serif";
         ctx.fillText(plan.name, w / 2, 128);
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect((w - 420) / 2, 165, 420, 420);
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(qrCanvas, (w - 420) / 2 + 20, 185, 380, 380);
         ctx.fillStyle = "#F5F5F7";
-        ctx.font = "600 26px sans-serif";
+        ctx.font = "600 26px Epilogue, sans-serif";
         ctx.fillText(CONFIG.payeeName, w / 2, 645);
         ctx.fillStyle = "#A1A1AA";
-        ctx.font = "500 22px sans-serif";
+        ctx.font = "500 22px Epilogue, sans-serif";
         ctx.fillText(CONFIG.upiId, w / 2, 685);
         ctx.fillStyle = "#DFBD7E";
-        ctx.font = "700 34px sans-serif";
+        ctx.font = "600 34px Epilogue, sans-serif";
         ctx.fillText(`₹${plan.inr.toLocaleString("en-IN")}`, w / 2, 742);
         ctx.fillStyle = "#71717A";
-        ctx.font = "400 17px sans-serif";
+        ctx.font = "400 17px Epilogue, sans-serif";
         ctx.fillText("Scan with GPay, PhonePe, Paytm or any UPI app", w / 2, 778);
         const a = document.createElement("a");
         a.href = card.toDataURL("image/png");
@@ -783,9 +685,7 @@
         a.click();
         document.body.removeChild(a);
         showToast("QR card downloaded ✓");
-      } catch (err) {
-        showToast("Could not download QR. Use Copy UPI ID.");
-      }
+      } catch (err) { showToast("Could not download QR. Use Copy UPI ID."); }
     }
 
     function renderCurrency() {
@@ -902,28 +802,13 @@
       const note = document.getElementById("input-note").value.trim();
       const slot = (document.getElementById("input-cal-slot").value || "").trim() || state.bookedSlot || "Cal.com slot";
       const errorEl = document.getElementById("form-error");
-      if (!name || !whatsapp) {
-        errorEl.textContent = "Please complete your name and WhatsApp number in Step 2.";
-        errorEl.classList.remove("hidden");
-        return;
-      }
+      if (!name || !whatsapp) { errorEl.textContent = "Please complete your name and WhatsApp number in Step 2."; errorEl.classList.remove("hidden"); return; }
       errorEl.classList.add("hidden");
       if (!state.refId) { state.refId = "UNS-" + Math.floor(1000 + Math.random() * 9000); }
       const plan = PLANS[state.plan];
       const priceText = formatPrimaryPrice(state.plan);
       const paymentRef = getPaymentRefValue();
-      sendToGoogleSheet({
-        refId: state.refId,
-        stage: "slot_booked",
-        session: `${plan.name} (${plan.duration})`,
-        currency: state.currency,
-        amount: priceText,
-        name,
-        whatsapp,
-        note,
-        transactionRef: paymentRef,
-        slot,
-      });
+      sendToGoogleSheet({ refId: state.refId, stage: "slot_booked", session: `${plan.name} (${plan.duration})`, currency: state.currency, amount: priceText, name, whatsapp, note, transactionRef: paymentRef, slot });
       document.getElementById("conf-ref").textContent = state.refId;
       document.getElementById("conf-session").textContent = `${plan.name} (${plan.duration})`;
       document.getElementById("conf-datetime").textContent = slot;
@@ -958,9 +843,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       renderAll();
-      document.addEventListener("input", (e) => {
-        if (e.target && e.target.id === "input-cal-slot") renderSummaryAndPayment();
-      });
+      document.addEventListener("input", (e) => { if (e.target && e.target.id === "input-cal-slot") renderSummaryAndPayment(); });
     });
     window.addEventListener("load", () => { if (state.currency === "INR") renderQrCanvas(); });
   </script>
