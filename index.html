@@ -144,8 +144,8 @@
         <img src="/assets/Logo.png" alt="UNSTUCK Logo" class="h-14 w-auto max-w-[240px] object-contain" />
       </a>
       <div class="flex items-center gap-2.5 sm:gap-3">
-        <!-- Live Currency Switcher Pill -->
-        <div class="inline-flex items-center rounded-full bg-surface p-0.5 hairline" role="group" aria-label="Currency selector">
+        <!-- Live Currency Switcher Pill (INR shown only for India region) -->
+        <div id="currency-switcher" class="inline-flex items-center rounded-full bg-surface p-0.5 hairline" role="group" aria-label="Currency selector">
           <button type="button" id="curr-btn-inr" onclick="setCurrency('INR')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer bg-gold text-ink"> &#8377; INR </button>
           <button type="button" id="curr-btn-usd" onclick="setCurrency('USD')" class="min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText"> $ USD </button>
         </div>
@@ -167,8 +167,8 @@
           </svg>
           100% Confidential
         </span>
-       
-        
+        <span aria-hidden="true" class="text-gold/40">&middot;</span>
+        <span>Live 1:1 Private Advisory</span>
       </div>
     </section>
 
@@ -459,7 +459,7 @@
 
     <!-- 6. FOOTER -->
     <footer class="py-10 hairline-t text-center space-y-2">
-      <p class="text-[12px] font-semibold tracking-[0.14em] uppercase text-primaryText"> UNSTUCK by Tomato Potato &middot; 1:1 Relationship Advisor </p>
+      <p class="text-[12px] font-semibold tracking-[0.14em] uppercase text-primaryText"> UNSTUCK by Tomato Potato &middot; 1:1 Relationship Advisory </p>
       <p class="text-[12px] text-metaText max-w-[540px] mx-auto leading-relaxed"> All sessions are strictly confidential. UNSTUCK provides educational and practical relationship guidance and is not a substitute for clinical or medical therapy. </p>
     </footer>
   </main>
@@ -483,7 +483,7 @@
       personal: { name: "Personal Advisory Session", duration: "60 mins", inr: 1490, usd: 35 },
       indepth: { name: "In Depth Advisory Session", duration: "90 mins", inr: 2199, usd: 50 },
     };
-    const state = { currency: "INR", plan: "personal", calendarUnlocked: false, bookedSlot: "", refId: "" };
+    const state = { currency: "INR", isIndia: true, calendarUnlocked: false, bookedSlot: "", refId: "", plan: "personal" };
     let toastTimer = null;
 
     function showToast(msg) {
@@ -544,6 +544,44 @@
           body: JSON.stringify(payload),
         });
       } catch (e) {}
+    }
+
+    function applyRegionCurrency(isIndia) {
+      state.isIndia = Boolean(isIndia);
+      const btnInr = document.getElementById("curr-btn-inr");
+      const btnUsd = document.getElementById("curr-btn-usd");
+      const switcher = document.getElementById("currency-switcher");
+
+      if (state.isIndia) {
+        btnInr?.classList.remove("hidden");
+        switcher?.classList.remove("hidden");
+        state.currency = "INR";
+      } else {
+        btnInr?.classList.add("hidden");
+        switcher?.classList.add("hidden");
+        state.currency = "USD";
+      }
+      renderAll();
+    }
+
+    async function detectRegionCurrency() {
+      const params = new URLSearchParams(window.location.search);
+      const override = (params.get("region") || "").toUpperCase();
+      if (override === "IN") { applyRegionCurrency(true); return; }
+      if (override === "US" || override === "INTL") { applyRegionCurrency(false); return; }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 1800);
+      try {
+        const res = await fetch("https://ipapi.co/json/", { signal: controller.signal });
+        if (!res.ok) throw new Error("geo failed");
+        const data = await res.json();
+        applyRegionCurrency((data && data.country_code) === "IN");
+      } catch (_) {
+        applyRegionCurrency(false);
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function mountCalEmbed() {
@@ -706,11 +744,12 @@
     }
 
     function renderCurrency() {
+      if (!state.isIndia) state.currency = "USD";
       const btnInr = document.getElementById("curr-btn-inr");
       const btnUsd = document.getElementById("curr-btn-usd");
       const payInr = document.getElementById("payment-inr");
       const payUsd = document.getElementById("payment-usd");
-      if (state.currency === "INR") {
+      if (state.currency === "INR" && state.isIndia) {
         btnInr.className = "min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer bg-gold text-ink";
         btnUsd.className = "min-h-[34px] rounded-full px-3 text-[12px] font-semibold transition-all cursor-pointer text-secondaryText hover:text-primaryText";
         payInr.classList.remove("hidden");
@@ -723,8 +762,6 @@
       }
       ["clarity", "personal", "indepth"].forEach((key) => {
         document.getElementById(`price-primary-${key}`).textContent = formatPrimaryPrice(key);
-        const secondaryEl = document.getElementById(`price-secondary-${key}`);
-        if (secondaryEl) secondaryEl.classList.add("hidden");
       });
     }
 
@@ -787,11 +824,15 @@
         paypalTextEl.textContent = `PayPal link not configured (${usdText})`;
         paypalLinkEl.classList.add("opacity-50", "pointer-events-none");
       }
-      if (state.currency === "INR") renderQrCanvas();
+      if (state.currency === "INR" && state.isIndia) renderQrCanvas();
     }
 
     function renderAll() { renderCurrency(); renderPlans(); renderSummaryAndPayment(); }
-    function setCurrency(curr) { state.currency = curr; renderAll(); }
+    function setCurrency(curr) {
+      if (curr === "INR" && !state.isIndia) { state.currency = "USD"; renderAll(); return; }
+      state.currency = curr;
+      renderAll();
+    }
     function selectPlan(planKey) { state.plan = planKey; renderPlans(); renderSummaryAndPayment(); if (state.calendarUnlocked) mountCalEmbed(); }
 
     function copyUpiId() {
@@ -863,9 +904,10 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       renderAll();
+      detectRegionCurrency();
       document.addEventListener("input", (e) => { if (e.target && e.target.id === "input-cal-slot") renderSummaryAndPayment(); });
     });
-    window.addEventListener("load", () => { if (state.currency === "INR") renderQrCanvas(); });
+    window.addEventListener("load", () => { if (state.currency === "INR" && state.isIndia) renderQrCanvas(); });
   </script>
 </body>
 </html>
