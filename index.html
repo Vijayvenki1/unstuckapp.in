@@ -339,7 +339,7 @@
         <!-- STEP 3: CAL.COM SLOT PICKER (LOCKED UNTIL PAYMENT STEP) -->
         <div id="cal-step-section" class="rounded-2xl bg-surface p-4 sm:p-6 hairline">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText"> 03 &middot; Select Live Date &amp; Time (Cal.com) </p>
+            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-metaText"> 03 &middot; Select Live Date &amp; Time (<a href="https://app.cal.com" target="_blank" rel="noopener noreferrer" class="hover:text-gold">Cal.com</a>) </p>
             <span id="cal-selected-plan-label" class="text-[12px] font-medium text-gold">Personal Advisory Session &middot; 60 mins</span>
           </div>
           <div id="cal-locked-card" class="rounded-xl bg-obsidian p-5 hairline text-center space-y-2">
@@ -347,25 +347,35 @@
             <p class="text-[12.5px] text-secondaryText max-w-[460px] mx-auto"> Complete Step 2 above and click <span class="text-gold font-medium">Payment Done. Pick a Slot.</span> to unlock the calendar. </p>
           </div>
           <div id="cal-unlocked-wrap" class="hidden space-y-3">
-            <p class="text-[12px] text-secondaryText"> Pick your slot below and click <span class="text-primaryText font-medium">Slot Booked</span> once scheduled to record your booking. </p>
-            <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px] relative">
-              <div id="cal-inline-embed" class="w-full min-h-[520px]"></div>
-              <div id="cal-fallback" class="hidden p-6 text-center space-y-3">
-                <p class="text-[14px] font-semibold text-primaryText">Cal.com embed unavailable for this slug.</p>
-                <a id="cal-fallback-link" href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-xl bg-gold hover:bg-goldHover text-ink text-[13px] font-semibold px-4 py-2.5 transition-colors"> Open Cal.com in new tab </a>
+            <!-- Active Cal.com Picker (hidden once booked) -->
+            <div id="cal-picker-panel" class="space-y-3">
+              <p class="text-[12px] text-secondaryText"> Pick your slot below. Once scheduled, only your booking bar will stay visible. </p>
+              <div class="rounded-xl overflow-hidden bg-obsidian hairline min-h-[520px] relative">
+                <div id="cal-inline-embed" class="w-full min-h-[520px]"></div>
+                <div id="cal-fallback" class="hidden p-6 text-center space-y-3">
+                  <p class="text-[14px] font-semibold text-primaryText">Cal.com embed unavailable for this slug.</p>
+                  <a id="cal-fallback-link" href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-xl bg-gold hover:bg-goldHover text-ink text-[13px] font-semibold px-4 py-2.5 transition-colors"> Open Cal.com in new tab </a>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-metaText">
+                <span id="cal-booking-status">Pick a slot on Cal.com to continue.</span>
+                <a id="cal-direct-link" href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min" target="_blank" rel="noopener noreferrer" class="text-gold hover:text-goldHover underline underline-offset-2"> Open Cal.com in new tab </a>
               </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-metaText">
-              <span id="cal-booking-status">Pick a slot on Cal.com or enter it below.</span>
-              <a id="cal-direct-link" href="https://cal.com/mangipudi-venkatesh-l8dfhk/15min" target="_blank" rel="noopener noreferrer" class="text-gold hover:text-goldHover underline underline-offset-2"> Open Cal.com in new tab </a>
-            </div>
-            <div class="pt-2 space-y-3">
-              <div>
-                <label for="input-cal-slot" class="block text-[12px] font-medium text-secondaryText mb-1.5"> Booked Cal.com Slot (Auto-filled or paste exact date/time) </label>
-                <input id="input-cal-slot" type="text" placeholder="e.g. Thu, 31 Dec · 9:30 AM IST" class="min-h-[46px] w-full rounded-xl bg-obsidian px-3.5 text-[14px] text-primaryText placeholder:text-metaText hairline transition-colors" />
+
+            <!-- Compact Booked Bar (shown after Cal.com confirmation) -->
+            <div id="cal-booked-bar" class="hidden rounded-xl bg-obsidian px-4 py-3.5 border border-gold/40 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="h-2.5 w-2.5 rounded-full bg-gold shrink-0"></span>
+                <span class="text-[13px] font-semibold text-primaryText shrink-0">Booked on Cal.com</span>
+                <span id="cal-booked-slot-text" class="text-[12.5px] text-gold truncate"></span>
               </div>
-              <button type="button" id="confirm-cta" onclick="submitBooking()" class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer"> Slot Booked </button>
+              <button type="button" onclick="reopenCalPicker()" class="text-[12px] font-medium text-secondaryText hover:text-primaryText underline underline-offset-2 cursor-pointer"> Change slot </button>
             </div>
+
+            <input id="input-cal-slot" type="hidden" value="" />
+
+            <button type="button" id="confirm-cta" onclick="submitBooking()" class="min-h-[52px] w-full rounded-xl bg-gold hover:bg-goldHover text-ink text-[15px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer"> Click to get booking details </button>
           </div>
         </div>
       </div>
@@ -579,12 +589,27 @@
           state.bookedSlot = formatted;
           const slotInput = document.getElementById("input-cal-slot");
           if (slotInput) slotInput.value = formatted;
-          const statusEl = document.getElementById("cal-booking-status");
-          if (statusEl) statusEl.textContent = `Slot locked on Cal.com: ${formatted}`;
-          showToast("Cal.com slot selected ✓");
+
+          document.getElementById("cal-picker-panel")?.classList.add("hidden");
+          const bookedBar = document.getElementById("cal-booked-bar");
+          const bookedSlotText = document.getElementById("cal-booked-slot-text");
+          if (bookedSlotText) bookedSlotText.textContent = formatted === "Booked on Cal.com" ? "" : `· ${formatted}`;
+          bookedBar?.classList.remove("hidden");
+
+          showToast("Booked on Cal.com ✓");
           renderSummaryAndPayment();
         },
       });
+    }
+
+    function reopenCalPicker() {
+      state.bookedSlot = "";
+      const slotInput = document.getElementById("input-cal-slot");
+      if (slotInput) slotInput.value = "";
+      document.getElementById("cal-booked-bar")?.classList.add("hidden");
+      document.getElementById("cal-picker-panel")?.classList.remove("hidden");
+      mountCalEmbed();
+      renderSummaryAndPayment();
     }
 
     function paymentDoneAndPickSlot() {
@@ -604,6 +629,8 @@
       state.calendarUnlocked = true;
       document.getElementById("cal-locked-card").classList.add("hidden");
       document.getElementById("cal-unlocked-wrap").classList.remove("hidden");
+      document.getElementById("cal-booked-bar")?.classList.add("hidden");
+      document.getElementById("cal-picker-panel")?.classList.remove("hidden");
       mountCalEmbed();
       document.getElementById("cal-step-section").scrollIntoView({ behavior: "smooth" });
       showToast("Calendar unlocked ✓");
@@ -800,7 +827,7 @@
       const name = document.getElementById("input-name").value.trim();
       const whatsapp = document.getElementById("input-whatsapp").value.trim();
       const note = document.getElementById("input-note").value.trim();
-      const slot = (document.getElementById("input-cal-slot").value || "").trim() || state.bookedSlot || "Cal.com slot";
+      const slot = (document.getElementById("input-cal-slot").value || "").trim() || state.bookedSlot || "Booked on Cal.com";
       const errorEl = document.getElementById("form-error");
       if (!name || !whatsapp) { errorEl.textContent = "Please complete your name and WhatsApp number in Step 2."; errorEl.classList.remove("hidden"); return; }
       errorEl.classList.add("hidden");
@@ -833,6 +860,8 @@
       state.bookedSlot = "";
       state.refId = "";
       state.calendarUnlocked = false;
+      document.getElementById("cal-booked-bar")?.classList.add("hidden");
+      document.getElementById("cal-picker-panel")?.classList.remove("hidden");
       document.getElementById("cal-unlocked-wrap").classList.add("hidden");
       document.getElementById("cal-locked-card").classList.remove("hidden");
       document.getElementById("confirmation-view").classList.add("hidden");
